@@ -5,6 +5,7 @@ const AUTH = SUPABASE_URL + "/auth/v1";
 const REST = SUPABASE_URL + "/rest/v1";
 const CHECKOUT = SUPABASE_URL + "/functions/v1/saspay-checkout";
 const GUEST = SUPABASE_URL + "/functions/v1/guest-checkout";
+const LOGIN_CODE = SUPABASE_URL + "/functions/v1/login-code";
 const SESSION = "mf_customer_session";
 const PENDING = "mf_pending_product";
 const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png" };
@@ -26,9 +27,9 @@ document.body.insertAdjacentHTML("beforeend", `
 <div class="modal" id="authModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <button class="close" id="authClose" type="button" aria-label="Fermer">×</button>
  <h2 id="authTitle">Connexion à ton espace client</h2>
- <p id="authHelp">Saisis ton adresse email pour recevoir un code à 6 chiffres.</p>
+ <p id="authHelp">Saisis ton adresse email pour recevoir un code de connexion.</p>
  <form id="emailForm"><input id="customerEmail" type="email" autocomplete="email" required placeholder="nom@exemple.com" aria-label="Adresse email"><button class="btn dark full">Recevoir mon code</button></form>
- <form id="otpForm" hidden><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-label="Code à 6 chiffres" placeholder="••••••"><button class="btn dark full">Valider le code</button>
+ <form id="otpForm" hidden><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required aria-label="Code de connexion" placeholder="••••••"><button class="btn dark full">Valider le code</button>
   <button class="link" id="resend" type="button">Renvoyer le code</button><button class="link" id="changeEmail" type="button">Modifier l’adresse email</button></form>
  <p class="status" id="authStatus" role="status" aria-live="polite"></p>
 </section></div>`);
@@ -84,7 +85,7 @@ function cooldown(seconds) {
 async function sendCode(address) {
   status("authStatus", "Envoi du code…");
   try {
-    const { res, data } = await post(AUTH + "/otp", { email:address, create_user:true });
+    const { res, data } = await post(LOGIN_CODE, { email:address });
     if (res.status === 429) throw new Error("Trop de demandes. Patiente quelques minutes avant de réessayer.");
     if (!res.ok) throw new Error("L’envoi du code est momentanément indisponible. Contacte-nous sur WhatsApp : +225 77 05 93 01.");
     email = address;
@@ -97,14 +98,14 @@ $("emailForm").addEventListener("submit", e => { e.preventDefault(); sendCode($(
 $("resend").addEventListener("click", () => sendCode(email));
 $("changeEmail").addEventListener("click", () => {
   email = ""; $("otpCode").value = ""; $("otpForm").hidden = true; $("emailForm").hidden = false;
-  $("authHelp").textContent = "Saisis ton adresse email pour recevoir un code à 6 chiffres."; status("authStatus", "");
+  $("authHelp").textContent = "Saisis ton adresse email pour recevoir un code de connexion."; status("authStatus", "");
 });
 $("otpForm").addEventListener("submit", async e => {
   e.preventDefault();
   status("authStatus", "Vérification…");
   try {
     const { res, data } = await post(AUTH + "/verify", { email, token:$("otpCode").value.trim(), type:"email" });
-    if (!res.ok || !data.access_token) throw new Error("Code incorrect ou expiré. Vérifie les 6 chiffres ou demande un nouveau code.");
+    if (!res.ok || !data.access_token) throw new Error("Code incorrect ou expiré. Vérifie les chiffres ou demande un nouveau code.");
     writeSession(data); closeAuth(); refreshAccountButtons();
     const pending = sessionStorage.getItem(PENDING);
     if (pending) { sessionStorage.removeItem(PENDING); checkout(pending); }

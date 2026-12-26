@@ -6,8 +6,8 @@
 <main>
 <form id="login" class="card login"><h1>Espace administrateur</h1><p>Réservé au propriétaire de la boutique.</p>
 <input id="email" type="email" autocomplete="username" required placeholder="Email" aria-label="Email">
-<input id="password" type="password" autocomplete="current-password" required placeholder="Mot de passe" aria-label="Mot de passe">
-<button class="primary">Se connecter</button></form>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" placeholder="Code reçu par email" aria-label="Code reçu par email" hidden>
+<button class="primary" id="go">Recevoir mon code</button></form>
 <p id="msg" role="status"></p>
 <div id="dash" hidden>
 <div class="kpis" id="kpis"></div>

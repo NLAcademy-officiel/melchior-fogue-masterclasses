@@ -41,15 +41,30 @@ function renderOrders() {
   $("orders").innerHTML = visible().map(o => `<div class="item"><div><b>${esc(o.email)}</b><small>${esc(o.product)}</small><small>${when(o.at)}${o.mail ? " · Email : " + (o.mail === "sent" ? "envoyé" : o.mail === "failed" ? "échec" : "en cours") : ""}</small></div>
     <div class="right"><b>${money(o.total)}</b><br><span class="tag ${esc(o.status)}">${esc(LABEL[o.status] || o.status)}</span>${o.status === "pending" || (o.status === "paid" && o.mail !== "sent") ? `<br><button type="button" data-check="${esc(o.id)}">Vérifier</button>` : ""}</div></div>`).join("") || "<small>Aucune commande.</small>";
 }
+/* Connexion par code : 1) envoi par email, 2) vérification par Supabase Auth. */
 $("login").addEventListener("submit", async e => {
-  e.preventDefault(); $("msg").textContent = "Connexion…";
+  e.preventDefault();
+  const first = $("code").hidden, email = $("email").value.trim().toLowerCase();
+  const post = (path, body) => fetch(BASE + path, { method:"POST", headers:{ "Content-Type":"application/json", apikey:KEY }, body:JSON.stringify(body) });
+  $("msg").textContent = first ? "Envoi du code…" : "Vérification…"; $("go").disabled = true;
   try {
-    const res = await fetch(BASE + "/auth/v1/token?grant_type=password", { method:"POST", headers:{ "Content-Type":"application/json", apikey:KEY }, body:JSON.stringify({ email:$("email").value.trim(), password:$("password").value }) });
-    const out = await res.json();
-    if (!res.ok || !out.access_token) throw new Error("Email ou mot de passe incorrect.");
-    sessionStorage.setItem(STORE, out.access_token); $("password").value = ""; load();
+    if (first) {
+      const res = await post("/functions/v1/login-code", { email });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "Envoi impossible.");
+      $("code").hidden = false; $("code").required = true; $("go").textContent = "Valider le code"; $("code").focus();
+      $("msg").textContent = "Code envoyé. Regarde aussi les spams.";
+    } else {
+      const res = await post("/auth/v1/verify", { type:"email", email, token:$("code").value.trim() });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.access_token) throw new Error("Code incorrect ou expiré.");
+      sessionStorage.setItem(STORE, out.access_token); resetLogin(); load();
+    }
   } catch (err) { $("msg").textContent = err.message; }
+  $("go").disabled = false;
 });
+function resetLogin() { $("code").value = ""; $("code").hidden = true; $("code").required = false; $("go").textContent = "Recevoir mon code"; }
+$("email").addEventListener("input", resetLogin);
 $("orders").addEventListener("click", async e => {
   const b = e.target.closest("[data-check]"); if (!b) return;
   b.disabled = true; b.textContent = "…";
