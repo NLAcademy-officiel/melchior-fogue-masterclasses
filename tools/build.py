@@ -1,0 +1,92 @@
+"""Génère boutique.html, produit.html, la page partageable du produit et les images."""
+import pathlib
+from PIL import Image, ImageDraw, ImageFont
+R = pathlib.Path(__file__).resolve().parent.parent
+SITE = "https://melchior-fogue-masterclasses.vercel.app"
+SLUG = "generer-argent-avec-ia-de-zero"
+
+def head(title, desc, url, image):
+    return f'''<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10172b"><title>{title}</title><meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Melchior Fogué"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}{image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/boutique.css"></head>'''
+
+HEADER = '''<header><div class="wrap bar">
+<a class="brand" href="/boutique.html"><span class="logo">MF</span><span class="name">Melchior Fogué</span></a>
+<nav class="links"><a href="/boutique.html">Accueil</a><a href="/boutique.html#boutique">Boutique</a><a href="/boutique.html#a-propos">À propos</a><a href="#" data-account>Mon espace client</a></nav>
+<button class="btn gold" type="button" data-login>Se connecter</button></div></header>'''
+
+FOOTER = '''<footer><div class="wrap"><span>© 2026 Melchior Fogué · Boutique digitale</span>
+<span><a href="/index.html">Masterclasses</a> · <a href="https://wa.me/22577059301">WhatsApp</a> · <a href="mailto:nlacademy.campus@gmail.com">Email</a></span></div></footer>
+<script src="/assets/boutique.js"></script></body></html>
+'''
+
+home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ressources pratiques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png") + '<body>' + HEADER + '''
+<section class="hero"><div class="wrap">
+<img class="avatar" src="/melchior-fogue.webp" alt="Melchior Fogué" width="96" height="96"><div class="who">Melchior Fogué</div>
+<h1>Transforme tes idées en compétences et tes compétences en opportunités.</h1>
+<p>Découvre des ebooks, formations et ressources pratiques pour développer tes compétences, utiliser l’intelligence artificielle et créer de nouvelles opportunités.</p>
+<div class="cta"><a class="btn gold" href="#boutique">Découvrir la boutique</a><a class="btn ghost" href="#products">Voir les produits</a></div></div></section>
+<section class="block wrap" id="boutique"><h2>Boutique</h2>
+<input class="search" id="search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+<div class="filters"><button class="chip on" data-category="all">Tout</button><button class="chip" data-category="ebook">Ebooks</button><button class="chip" data-category="formation">Formations</button><button class="chip" data-category="template">Templates</button><button class="chip" data-category="masterclass">Masterclasses</button><button class="chip" data-category="pack_ia">Packs IA</button></div>
+<div class="grid" id="products" aria-live="polite"><div class="empty">Chargement des produits…</div></div></section>
+<section class="block wrap"><h2>Comment acheter ?</h2><div class="steps">
+<div class="panel"><b>1. Choisis ton produit</b><span>Consulte sa page détaillée.</span></div>
+<div class="panel"><b>2. Connecte-toi</b><span>Avec le code à 6 chiffres reçu par email.</span></div>
+<div class="panel"><b>3. Paie en ligne</b><span>Sur la page de paiement sécurisée.</span></div>
+<div class="panel"><b>4. Reçois ton accès</b><span>Par email, après confirmation du paiement.</span></div></div></section>
+<section class="block wrap" id="a-propos"><div class="panel"><h2>À propos</h2><p>Je suis Melchior Fogué. Je partage des contenus sur le business, l’intelligence artificielle et la motivation, et je propose ici mes ressources numériques.</p></div></section>
+''' + FOOTER
+(R / "boutique.html").write_text(home, encoding="utf-8")
+
+def product(title, desc, url, image):
+    return head(title, desc, url, image) + '<body class="has-buybar">' + HEADER + '''
+<div class="wrap"><p class="empty" id="unavailable" style="margin:30px 0" hidden></p></div>
+<main class="wrap product" id="product">
+<div class="p-cover"><img id="pCover" src="/assets/cover-default.png" alt="" width="1200" height="900"></div>
+<aside class="p-buy panel"><span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1><p id="pSummary" style="margin:0"></p>
+<div class="prices" id="pPrices"></div><button class="btn gold full" type="button" data-buy="" disabled>Acheter maintenant</button>
+<ul class="facts"><li>Paiement en ligne sécurisé</li><li>Accès envoyé par email après confirmation</li><li data-only-ai>Format PDF</li><li data-only-ai>3 jours d’accompagnement par Melchior Fogué</li></ul></aside>
+<div class="p-info">
+<section class="panel"><h2>Présentation</h2><p id="pDescription"></p></section>
+<section class="panel" data-only-ai><h2>Ce que tu obtiens</h2><ul><li>L’ebook PDF pour apprendre à démarrer avec l’intelligence artificielle en partant de zéro.</li><li>Un accompagnement humain et individuel, assuré directement par Melchior Fogué pendant 3 jours.</li><li>Des échanges sur WhatsApp et Zoom.</li></ul></section>
+<section class="panel" data-only-ai><h2>L’accompagnement de 3 jours</h2><ol><li>Après ton paiement, tu reçois un email de confirmation.</li><li>Réponds à cet email avec ton numéro WhatsApp et tes disponibilités.</li><li>L’accompagnement s’organise sur WhatsApp et Zoom.</li></ol></section>
+<section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email de ton compte.</p></section>
+<section class="panel"><h2>Questions fréquentes</h2>
+<details><summary>Faut-il créer un mot de passe ?</summary><p>Non. Tu te connectes avec un code à 6 chiffres reçu par email.</p></details>
+<details><summary>Quand vais-je recevoir mon produit ?</summary><p>Après la confirmation du paiement, par email.</p></details>
+<details><summary>Je n’ai pas reçu l’email, que faire ?</summary><p>Vérifie tes courriers indésirables, ne paie pas une deuxième fois, puis contacte-nous sur WhatsApp.</p></details>
+<details data-only-ai><summary>Des revenus sont-ils garantis ?</summary><p>Non. Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.</p></details></section>
+</div></main>
+<div class="buybar"><div id="barPrices"></div><button class="btn gold" type="button" data-buy="" disabled>Acheter maintenant</button></div>
+''' + FOOTER
+
+(R / "produit.html").write_text(product("Produit — Boutique Melchior Fogué", "Ressources numériques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png"), encoding="utf-8")
+(R / "p" / f"{SLUG}.html").write_text(product("Générer de l’argent avec l’IA en partant de zéro", "Ebook PDF + 3 jours d’accompagnement individuel sur WhatsApp et Zoom avec Melchior Fogué.", f"{SITE}/produit/{SLUG}", "/assets/og-generer-argent-ia.png"), encoding="utf-8")
+
+# Images (typographiques, palette de la marque)
+NAVY, GOLD, WHITE = "#10172b", "#f0bd4f", "#ffffff"
+F = "/usr/share/fonts/truetype/google-fonts/Poppins-"
+def font(w, s): return ImageFont.truetype(F + w + ".ttf", s)
+def art(name, size, lines, big, sub):
+    im = Image.new("RGB", size, NAVY); d = ImageDraw.Draw(im); W, H = size
+    d.ellipse((W - 420, -300, W + 220, 340), outline=GOLD, width=3)
+    d.rounded_rectangle((80, 70, 170, 160), 24, fill=GOLD)
+    d.text((125, 115), "MF", font=font("Bold", 38), fill=NAVY, anchor="mm")
+    d.text((195, 115), "MELCHIOR FOGUÉ", font=font("Bold", 30), fill=WHITE, anchor="lm")
+    y = H - 150 - len(lines) * big * 1.2
+    for i, line in enumerate(lines):
+        d.text((80, y + i * big * 1.2), line, font=font("Bold", big), fill=GOLD if i == len(lines) - 1 else WHITE)
+    d.text((80, H - 100), sub, font=font("Regular", 30), fill="#c8cede")
+    im.save(R / "assets" / name, optimize=True)
+title = ["Générer de l’argent", "avec l’IA", "en partant de zéro"]
+art("cover-generer-argent-ia.png", (1200, 900), title, 92, "Ebook PDF  ·  Accompagnement 3 jours")
+art("og-generer-argent-ia.png", (1200, 630), title, 74, "Ebook PDF  ·  Accompagnement 3 jours")
+art("og-boutique.png", (1200, 630), ["Boutique digitale", "Melchior Fogué"], 86, "Ebooks, formations et ressources pratiques")
+art("cover-default.png", (1200, 900), ["Ressource", "numérique"], 92, "Boutique Melchior Fogué")

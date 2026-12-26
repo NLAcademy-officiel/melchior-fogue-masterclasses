@@ -1,0 +1,222 @@
+/* Boutique Melchior Fogué — mêmes appels Supabase / saspay-checkout que la version précédente. */
+const SUPABASE_URL = "https://uehbukcyfjacppglekry.supabase.co";
+const KEY = "sb_publishable_EPZQvtlclLxOMb-pgSu32A_zFDfmrGL"; // clé publique uniquement
+const AUTH = SUPABASE_URL + "/auth/v1";
+const REST = SUPABASE_URL + "/rest/v1";
+const CHECKOUT = SUPABASE_URL + "/functions/v1/saspay-checkout";
+const SESSION = "mf_customer_session";
+const PENDING = "mf_pending_product";
+const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png" };
+const FIELDS = "id,slug,title,short_description,description,category,cover_image_url,price_xof,original_price_xof";
+const CATEGORIES = { ebook:"Ebook", formation:"Formation vidéo", template:"Template & outil", masterclass:"Masterclass", pack_ia:"Pack IA", autre:"Ressource numérique" };
+const ORDER_STATUS = { pending:"En attente", paid:"Payée", failed:"Échouée", cancelled:"Annulée", refunded:"Remboursée" };
+const PAY_STATUS = { pending:"En attente", succeeded:"Confirmé", failed:"Échoué", refunded:"Remboursé" };
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => new Intl.NumberFormat("fr-FR").format(v) + " FCFA";
+const day = v => new Date(v).toLocaleDateString("fr-FR");
+const coverOf = p => (p.cover_image_url?.startsWith("https://") ? p.cover_image_url : COVERS[p.slug]) || "/assets/cover-default.png";
+const discountOf = p => Number(p.original_price_xof) > Number(p.price_xof) ? Math.round((1 - p.price_xof / p.original_price_xof) * 100) : 0;
+const priceHtml = p => `<span class="price">${money(p.price_xof)}</span>` + (discountOf(p) ? `<span class="old">${money(p.original_price_xof)}</span><span class="off">-${discountOf(p)}%</span>` : "");
+
+/* ---------- Interface commune : connexion + espace client ---------- */
+document.body.insertAdjacentHTML("beforeend", `
+<div class="modal" id="authModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <button class="close" id="authClose" type="button" aria-label="Fermer">×</button>
+ <h2 id="authTitle">Connexion à ton espace client</h2>
+ <p id="authHelp">Saisis ton adresse email pour recevoir un code à 6 chiffres.</p>
+ <form id="emailForm"><input id="customerEmail" type="email" autocomplete="email" required placeholder="nom@exemple.com" aria-label="Adresse email"><button class="btn dark full">Recevoir mon code</button></form>
+ <form id="otpForm" hidden><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-label="Code à 6 chiffres" placeholder="••••••"><button class="btn dark full">Valider le code</button>
+  <button class="link" id="resend" type="button">Renvoyer le code</button><button class="link" id="changeEmail" type="button">Modifier l’adresse email</button></form>
+ <p class="status" id="authStatus" role="status" aria-live="polite"></p>
+</section></div>`);
+document.querySelector("header").insertAdjacentHTML("afterend", `
+<section class="account wrap" id="account" hidden>
+ <div class="account-head"><div><h2>Mon espace client</h2><div id="accountEmail"></div></div><div class="cta"><button class="btn ghost" id="accountHide" type="button">Fermer</button><button class="btn dark" id="signOut" type="button">Se déconnecter</button></div></div>
+ <p class="status" id="payStatus" role="status"></p>
+ <div class="cards" id="accountContent"></div>
+</section>`);
+
+let email = "", timer = null, busy = false;
+const readSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSION) || "null"); } catch { return null; } };
+const writeSession = d => sessionStorage.setItem(SESSION, JSON.stringify({ access_token:d.access_token, refresh_token:d.refresh_token, expires_at:Date.now() + (d.expires_in || 3600) * 1000, user:d.user }));
+
+async function post(url, body, token) {
+  const headers = { "Content-Type":"application/json", apikey:KEY };
+  if (token) headers.Authorization = "Bearer " + token;
+  const res = await fetch(url, { method:"POST", headers, body:JSON.stringify(body) });
+  return { res, data: await res.json().catch(() => ({})) };
+}
+/* Renouvelle la session expirée au lieu d’échouer. */
+async function session() {
+  const s = readSession();
+  if (!s?.access_token) return null;
+  if (Date.now() < s.expires_at - 60000) return s;
+  try {
+    const { res, data } = await post(AUTH + "/token?grant_type=refresh_token", { refresh_token:s.refresh_token });
+    if (res.ok && data.access_token) { writeSession(data); return readSession(); }
+  } catch {}
+  sessionStorage.removeItem(SESSION);
+  return null;
+}
+function status(id, text, error) { const n = $(id); n.textContent = text; n.className = "status " + (error ? "err" : "ok"); }
+function openAuth(message) { $("authModal").hidden = false; status("authStatus", message || ""); (email ? $("otpCode") : $("customerEmail")).focus(); }
+function closeAuth() { $("authModal").hidden = true; }
+function cooldown(seconds) {
+  clearInterval(timer);
+  const b = $("resend");
+  const tick = () => { b.disabled = seconds > 0; b.textContent = seconds > 0 ? `Renvoyer le code (${seconds} s)` : "Renvoyer le code"; if (seconds-- <= 0) clearInterval(timer); };
+  tick(); timer = setInterval(tick, 1000);
+}
+async function sendCode(address) {
+  status("authStatus", "Envoi du code…");
+  try {
+    const { res, data } = await post(AUTH + "/otp", { email:address, create_user:true });
+    if (res.status === 429) throw new Error("Trop de demandes. Patiente quelques minutes avant de réessayer.");
+    if (!res.ok) throw new Error(data.msg || data.message || "Impossible d’envoyer le code.");
+    email = address;
+    $("emailForm").hidden = true; $("otpForm").hidden = false;
+    $("authHelp").textContent = `Saisis le code envoyé à ${address}. Regarde aussi les courriers indésirables.`;
+    status("authStatus", "Code demandé."); cooldown(60); $("otpCode").focus();
+  } catch (e) { status("authStatus", e.message, true); }
+}
+$("emailForm").addEventListener("submit", e => { e.preventDefault(); sendCode($("customerEmail").value.trim().toLowerCase()); });
+$("resend").addEventListener("click", () => sendCode(email));
+$("changeEmail").addEventListener("click", () => {
+  email = ""; $("otpCode").value = ""; $("otpForm").hidden = true; $("emailForm").hidden = false;
+  $("authHelp").textContent = "Saisis ton adresse email pour recevoir un code à 6 chiffres."; status("authStatus", "");
+});
+$("otpForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  status("authStatus", "Vérification…");
+  try {
+    const { res, data } = await post(AUTH + "/verify", { email, token:$("otpCode").value.trim(), type:"email" });
+    if (!res.ok || !data.access_token) throw new Error("Code incorrect ou expiré. Vérifie les 6 chiffres ou demande un nouveau code.");
+    writeSession(data); closeAuth(); refreshAccountButtons();
+    const pending = sessionStorage.getItem(PENDING);
+    if (pending) { sessionStorage.removeItem(PENDING); checkout(pending); }
+    else if (!(await verifyReturn())) showAccount();
+  } catch (err) { status("authStatus", err.message, true); }
+});
+$("authClose").addEventListener("click", () => { sessionStorage.removeItem(PENDING); closeAuth(); });
+$("authModal").addEventListener("click", e => { if (e.target === $("authModal")) $("authClose").click(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("authModal").hidden) $("authClose").click(); });
+
+async function showAccount() {
+  const s = await session();
+  if (!s) return openAuth();
+  $("account").hidden = false;
+  $("account").scrollIntoView();
+  $("accountEmail").textContent = s.user?.email || "";
+  $("accountContent").innerHTML = '<div class="empty">Chargement de tes achats…</div>';
+  try {
+    const headers = { apikey:KEY, Authorization:"Bearer " + s.access_token };
+    const get = async path => { const r = await fetch(REST + path, { headers }); if (!r.ok) throw new Error("Impossible de charger les données du compte."); return r.json(); };
+    const [orders, access] = await Promise.all([
+      get("/orders?select=id,status,total_xof,created_at,order_items(product_title),payments(status)&order=created_at.desc"),
+      get("/entitlements?select=id,status,granted_at,products(title)&order=granted_at.desc")
+    ]);
+    const products = access.map(a => `<article class="panel"><span class="tag">Produit acheté</span><h3>${esc(a.products?.title || "Ressource numérique")}</h3><p>Accès ${a.status === "active" ? "actif" : "désactivé"} depuis le ${day(a.granted_at)}</p><p>Ton lien de téléchargement est envoyé à ton adresse email.</p></article>`);
+    const history = orders.map(o => {
+      const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
+      return `<article class="panel"><span class="tag">Commande ${esc(o.id.slice(0, 8).toUpperCase())}</span><h3>${esc(o.order_items?.map(i => i.product_title).join(", ") || "Commande")}</h3><p><b>${money(o.total_xof)}</b> · ${day(o.created_at)}</p><p>Commande : ${esc(ORDER_STATUS[o.status] || o.status)}</p><p>Paiement : ${esc(PAY_STATUS[pay?.status] || "—")}</p></article>`;
+    });
+    $("accountContent").innerHTML = products.concat(history).join("") || '<div class="empty">Aucun achat pour le moment.</div>';
+  } catch (e) { $("accountContent").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function refreshAccountButtons() { const on = !!readSession(); document.querySelectorAll("[data-login]").forEach(b => b.textContent = on ? "Mes achats" : "Se connecter"); }
+document.querySelectorAll("[data-login],[data-account]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); showAccount(); }));
+$("accountHide").addEventListener("click", () => { $("account").hidden = true; });
+$("signOut").addEventListener("click", async () => {
+  const s = readSession();
+  try { await post(AUTH + "/logout", {}, s?.access_token); } catch {}
+  sessionStorage.removeItem(SESSION); $("account").hidden = true; refreshAccountButtons();
+});
+
+/* ---------- Paiement ---------- */
+async function checkout(productId) {
+  if (busy) return;
+  const s = await session();
+  if (!s) { sessionStorage.setItem(PENDING, productId); return openAuth("Connecte-toi pour poursuivre ton achat."); }
+  busy = true;
+  const buttons = [...document.querySelectorAll("[data-buy]")];
+  buttons.forEach(b => { b.disabled = true; b.textContent = "Préparation du paiement…"; });
+  try {
+    const { res, data } = await post(CHECKOUT, { action:"create", product_ids:[productId], request_id:crypto.randomUUID() }, s.access_token);
+    if (!res.ok || !data.checkout_url) throw new Error(data.error || "Impossible de créer le paiement.");
+    location.assign(data.checkout_url);
+  } catch (e) {
+    alert(e.message); busy = false;
+    buttons.forEach(b => { b.disabled = false; b.textContent = "Acheter maintenant"; });
+  }
+}
+/* Le retour de la page de paiement ne prouve rien : seul le serveur confirme. */
+async function verifyReturn() {
+  const params = new URLSearchParams(location.search);
+  const order = params.get("order");
+  if (params.get("payment") !== "returned" || !order) return false;
+  const s = await session();
+  if (!s) { openAuth("Connecte-toi avec l’email de ta commande pour vérifier le paiement."); return true; }
+  await showAccount();
+  status("payStatus", "Vérification du paiement…");
+  try {
+    const { res, data } = await post(CHECKOUT, { action:"verify", order_id:order }, s.access_token);
+    if (!res.ok) throw new Error(data.error || "Vérification impossible pour le moment.");
+    await showAccount();
+    if (data.status === "paid") status("payStatus", data.message || "Paiement confirmé.");
+    else status("payStatus", "Paiement pas encore confirmé. Ne paie pas une deuxième fois : recharge cette page dans quelques instants.", true);
+    if (data.status === "paid") history.replaceState({}, "", location.pathname);
+  } catch (e) { status("payStatus", e.message + " Ne paie pas une deuxième fois.", true); }
+  return true;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if (b) checkout(b.dataset.buy); });
+
+async function fetchProducts(filter = "") {
+  const r = await fetch(`${REST}/products?select=${FIELDS}&status=eq.published&order=created_at.desc${filter}`, { headers:{ apikey:KEY } });
+  if (!r.ok) throw new Error("Catalogue indisponible (" + r.status + ")");
+  return r.json();
+}
+
+/* ---------- Accueil / catalogue ---------- */
+if ($("products")) {
+  let all = [], category = "all";
+  const render = () => {
+    const q = $("search").value.trim().toLocaleLowerCase("fr");
+    const list = all.filter(p => (category === "all" || p.category === category) && (!q || [p.title, p.short_description, p.description].join(" ").toLocaleLowerCase("fr").includes(q)));
+    $("products").innerHTML = list.map(p => `<a class="card" href="/produit/${encodeURIComponent(p.slug)}">
+      <div class="cover"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
+      <div class="body"><span class="tag">${esc(CATEGORIES[p.category] || "Ressource")}</span><h3>${esc(p.title)}</h3><p>${esc(p.short_description)}</p><div class="prices">${priceHtml(p)}</div><span class="btn dark full">Découvrir le produit</span></div></a>`).join("")
+      || `<div class="empty">${all.length ? "Aucun produit ne correspond à ta recherche." : "Les premiers produits arrivent bientôt."}</div>`;
+  };
+  fetchProducts().then(d => { all = d; render(); }).catch(() => { $("products").innerHTML = '<div class="empty">Impossible de charger le catalogue. Réessaie dans un instant.</div>'; });
+  $("search").addEventListener("input", render);
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    category = c.dataset.category; render();
+  }));
+}
+
+/* ---------- Page produit ---------- */
+if ($("product")) {
+  const slug = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html$/, "");
+  const unavailable = text => { $("product").hidden = true; $("unavailable").hidden = false; $("unavailable").textContent = text; };
+  fetchProducts("&slug=eq." + encodeURIComponent(slug)).then(([p]) => {
+    if (!p) return unavailable("Ce produit n’est pas disponible pour le moment.");
+    document.title = p.title + " — Melchior Fogué";
+    $("pTitle").textContent = p.title;
+    $("pCategory").textContent = CATEGORIES[p.category] || "Ressource numérique";
+    $("pSummary").textContent = p.short_description || "";
+    /* Aucun compteur de places : le stock restant n’est pas calculé par le serveur. */
+    $("pDescription").textContent = (p.description || p.short_description || "").replace(/[^.]*\b\d+\s+places[^.]*\.?/gi, "").trim();
+    $("pCover").src = coverOf(p); $("pCover").alt = "Couverture : " + p.title;
+    $("pPrices").innerHTML = priceHtml(p);
+    $("barPrices").innerHTML = `<span class="price">${money(p.price_xof)}</span>` + (discountOf(p) ? `<span class="old">${money(p.original_price_xof)}</span>` : "");
+    document.querySelectorAll("[data-buy]").forEach(b => { b.dataset.buy = p.id; b.disabled = false; });
+    /* Contenu propre à l’ebook IA : masqué pour les autres produits. */
+    if (slug !== "generer-argent-avec-ia-de-zero") document.querySelectorAll("[data-only-ai]").forEach(n => n.remove());
+  }).catch(() => unavailable("Impossible de charger ce produit. Réessaie dans un instant."));
+}
+
+refreshAccountButtons();
+verifyReturn();
