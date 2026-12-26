@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10172b">
+<meta name="description" content="Découvrez les ressources numériques, formations et masterclasses NLAcademy.">
+<title>Boutique digitale — NLAcademy</title>
+<style>
+:root{--navy:#10172b;--navy2:#1b2948;--gold:#f0bd4f;--paper:#f7f5ef;--ink:#151b2b;--muted:#687287;--line:#e7e8ec;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#fafafa;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:0 24px}
+.announce{background:var(--navy);color:#e8ebf2;text-align:center;padding:9px 14px;font-size:12px}
+header{position:sticky;top:0;z-index:10;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:11px;font-weight:850;color:var(--navy)}.logo{height:42px;width:42px;border-radius:13px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900}.brand small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}.links{display:flex;gap:22px;font-size:13px;color:#4d5669}.links a:hover{color:#9a6b10}.actions{display:flex;gap:10px;align-items:center}.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;display:inline-flex;justify-content:center;align-items:center}.btn-dark{background:var(--navy);color:#fff}.btn-gold{background:var(--gold);color:var(--navy)}.hero{background:radial-gradient(ellipse at 82% 20%,#f0bd4f35,transparent 32%),linear-gradient(125deg,#f7f5ef,#fff 72%);padding:62px 0 48px}.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#916916;font-weight:900}.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.06;letter-spacing:-2px;color:var(--navy);max-width:760px;margin:13px 0}.hero p{color:var(--muted);max-width:650px;font-size:16px;margin:0}.hero-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px;font-size:12px;color:#687287}.hero-meta span:before{content:"✓";color:#9a6b10;font-weight:900;margin-right:7px}
+main{padding:34px 0 80px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.toolbar h2{font-size:25px;letter-spacing:-.7px;color:var(--navy);margin:0}.count{font-size:12px;color:var(--muted);margin-top:3px}.search{width:min(340px,100%);position:relative}.search input{width:100%;padding:13px 16px 13px 42px;border:1px solid #dfe2e8;border-radius:13px;background:white;outline:none}.search input:focus{border-color:#c69a36;box-shadow:0 0 0 3px #f0bd4f25}.search:before{content:"⌕";position:absolute;left:15px;top:6px;font-size:23px;color:#7b8495}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:26px}.filter{border:1px solid #e0e2e7;background:#fff;color:#596276;padding:9px 15px;border-radius:999px;font-size:12px;font-weight:750;cursor:pointer}.filter.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.empty{grid-column:1/-1;background:#fff;border:1px dashed #d9dce3;border-radius:22px;padding:54px 24px;text-align:center}.empty-icon{width:58px;height:58px;border-radius:18px;background:#fff4d9;color:#946b18;display:grid;place-items:center;font-size:26px;margin:0 auto 16px}.empty h3{color:var(--navy);font-size:21px;margin:0 0 7px}.empty p{color:var(--muted);font-size:13px;max-width:480px;margin:0 auto}
+.product{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-4px);box-shadow:0 16px 36px #10172b10;border-color:#dfc477}.cover{aspect-ratio:16/10;background:linear-gradient(135deg,#10172b,#263858);display:grid;place-items:center;color:var(--gold);font-size:32px}.product-body{padding:18px}.tag{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9a6b10;font-weight:900}.product h3{font-size:17px;color:var(--navy);margin:8px 0}.product p{font-size:12px;color:var(--muted);margin:0 0 16px}.product-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:13px}.price{font-size:17px;font-weight:900;color:var(--navy)}.buy{font-size:12px;font-weight:850;color:#946b18}
+.trust{background:var(--navy);color:white;border-radius:22px;padding:26px;margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.trust div{display:flex;gap:12px;align-items:flex-start}.trust b{display:block;font-size:13px}.trust small{display:block;color:#c7cfdd;font-size:11px;margin-top:3px}.trust-icon{height:38px;width:38px;border-radius:12px;background:#ffffff14;color:var(--gold);display:grid;place-items:center;flex-shrink:0}
+footer{background:#fff;border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:850px){.links{display:none}.catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}.trust{grid-template-columns:1fr}}@media(max-width:580px){.wrap{padding:0 17px}.hero{padding:44px 0 35px}.toolbar{align-items:stretch;flex-direction:column}.search{width:100%}.catalogue{grid-template-columns:1fr}.actions .btn{padding:10px 13px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="announce">Des ressources concrètes pour apprendre, créer et passer au niveau supérieur.</div>
+<header><nav class="wrap">
+<a class="brand" href="index.html"><span class="logo">NL</span><span>NLAcademy<small>Boutique digitale</small></span></a>
+<div class="links"><a href="index.html">Accueil</a><a href="#catalogue">Tous les produits</a><a href="#avantages">Pourquoi NLAcademy ?</a></div>
+<div class="actions"><a class="btn btn-dark" href="index.html">Découvrir les masterclasses</a></div>
+</nav></header>
+<section class="hero"><div class="wrap">
+<div class="eyebrow">La boutique officielle NLAcademy</div>
+<h1>Apprends. Développe tes compétences. Passe au niveau supérieur.</h1>
+<p>Retrouve ici les ressources numériques, formations et masterclasses conçues pour t'aider à transformer tes idées en compétences et en projets concrets.</p>
+<div class="hero-meta"><span>Accès numérique après confirmation du paiement</span><span>Paiement sécurisé via SASPAY</span><span>Ressources accessibles depuis ton espace client</span></div>
+</div></section>
+<main class="wrap" id="catalogue">
+<div class="toolbar"><div><h2>Explorer la boutique</h2><div class="count" id="productCount">Catalogue en préparation</div></div><label class="search"><input id="search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit"></label></div>
+<div class="filters" aria-label="Catégories"><button class="filter active" data-category="all">Tout</button><button class="filter" data-category="ebook">Ebooks & guides</button><button class="filter" data-category="formation">Formations vidéo</button><button class="filter" data-category="template">Templates & outils</button><button class="filter" data-category="masterclass">Masterclasses</button></div>
+<div class="catalogue" id="products" aria-live="polite"><div class="empty"><div class="empty-icon">▤</div><h3>La boutique se prépare</h3><p>Les premiers produits seront bientôt disponibles. Le catalogue sera enrichi progressivement. Reviens prochainement découvrir les ressources NLAcademy.</p></div></div>
+<section class="trust" id="avantages">
+<div><span class="trust-icon">✓</span><span><b>Paiement vérifié</b><small>Les accès sont activés uniquement après confirmation du paiement par SASPAY.</small></span></div>
+<div><span class="trust-icon">↗</span><span><b>Accès centralisé</b><small>Retrouve tes achats dans ton espace client NLAcademy.</small></span></div>
+<div><span class="trust-icon">▣</span><span><b>Ressources numériques</b><small>Formations vidéo et fichiers accessibles en ligne selon le produit acheté.</small></span></div>
+</section>
+</main>
+<footer><div class="wrap foot"><span>© 2026 NLAcademy · Boutique digitale</span><span><a href="mailto:nlacademy.campus@gmail.com">nlacademy.campus@gmail.com</a> · <a href="https://wa.me/22577059301">WhatsApp</a></span></div></footer>
+<script>
+const filters=[...document.querySelectorAll(".filter")];
+filters.forEach(button=>button.addEventListener("click",()=>{filters.forEach(item=>item.classList.remove("active"));button.classList.add("active");}));
+document.getElementById("search").addEventListener("input",()=>{});
+</script>
+</body>
+</html>
