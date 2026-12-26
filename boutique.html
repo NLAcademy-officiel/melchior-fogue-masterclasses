@@ -46,9 +46,66 @@ footer{background:#fff;border-top:1px solid var(--line);padding:25px 0;color:var
 </main>
 <footer><div class="wrap foot"><span>© 2026 Melchior Fogué · Boutique digitale</span><span><a href="mailto:nlacademy.campus@gmail.com">nlacademy.campus@gmail.com</a> · <a href="https://wa.me/22577059301">WhatsApp</a></span></div></footer>
 <script>
-const filters=[...document.querySelectorAll(".filter")];
-filters.forEach(button=>button.addEventListener("click",()=>{filters.forEach(item=>item.classList.remove("active"));button.classList.add("active");}));
-document.getElementById("search").addEventListener("input",()=>{});
+const SUPABASE_URL = "https://uehbukcyfjacppglekry.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EPZQvtlclLxOMb-pgSu32A_zFDfmrGL";
+const productsNode = document.getElementById("products");
+const countNode = document.getElementById("productCount");
+const searchNode = document.getElementById("search");
+const filterButtons = [...document.querySelectorAll(".filter")];
+let allProducts = [];
+let activeCategory = "all";
+const categoryNames = {ebook:"Ebook & guide",formation:"Formation vidéo",template:"Template & outil",masterclass:"Masterclass",pack_ia:"Pack IA",autre:"Ressource numérique"};
+const money = value => new Intl.NumberFormat("fr-FR").format(value) + " FCFA";
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+
+function renderProducts() {
+  const query = searchNode.value.trim().toLocaleLowerCase("fr");
+  const visible = allProducts.filter(product => {
+    const categoryMatch = activeCategory === "all" || product.category === activeCategory;
+    const searchMatch = !query || [product.title, product.short_description, product.description, categoryNames[product.category]].filter(Boolean).join(" ").toLocaleLowerCase("fr").includes(query);
+    return categoryMatch && searchMatch;
+  });
+  countNode.textContent = visible.length + " produit" + (visible.length > 1 ? "s" : "") + " disponible" + (visible.length > 1 ? "s" : "");
+  if (!visible.length) {
+    productsNode.innerHTML = '<div class="empty"><div class="empty-icon">⌕</div><h3>Aucun produit trouvé</h3><p>Essaie un autre mot-clé ou une autre catégorie.</p></div>';
+    return;
+  }
+  productsNode.innerHTML = visible.map(product => {
+    const cover = product.cover_image_url && product.cover_image_url.startsWith("https://")
+      ? '<img src="' + escapeHtml(product.cover_image_url) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
+      : '<span>MF</span>';
+    const description = product.short_description || product.description || "Découvre cette ressource numérique.";
+    const contactUrl = "https://wa.me/22577059301?text=" + encodeURIComponent("Bonjour, je souhaite avoir des informations sur : " + product.title);
+    return '<article class="product"><div class="cover">' + cover + '</div><div class="product-body"><span class="tag">' +
+      escapeHtml(categoryNames[product.category] || "Ressource numérique") + '</span><h3>' + escapeHtml(product.title) +
+      '</h3><p>' + escapeHtml(description) + '</p><div class="product-foot"><span class="price">' + money(product.price_xof) +
+      '</span><a class="buy" href="' + contactUrl + '" target="_blank" rel="noopener noreferrer">Demander des informations ↗</a></div></div></article>';
+  }).join("");
+}
+
+async function loadProducts() {
+  countNode.textContent = "Chargement du catalogue…";
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/products?select=id,slug,title,short_description,description,category,cover_image_url,price_xof&status=eq.published&order=created_at.desc", {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY }
+    });
+    if (!response.ok) throw new Error("Catalogue indisponible (" + response.status + ")");
+    allProducts = await response.json();
+    renderProducts();
+  } catch (error) {
+    console.error("Erreur de chargement de la boutique :", error);
+    countNode.textContent = "Catalogue temporairement indisponible";
+    productsNode.innerHTML = '<div class="empty"><div class="empty-icon">!</div><h3>Impossible de charger le catalogue</h3><p>Réessaie dans quelques instants. Les produits ne sont pas perdus.</p></div>';
+  }
+}
+filterButtons.forEach(button => button.addEventListener("click", () => {
+  filterButtons.forEach(item => item.classList.remove("active"));
+  button.classList.add("active");
+  activeCategory = button.dataset.category;
+  renderProducts();
+}));
+searchNode.addEventListener("input", renderProducts);
+loadProducts();
 </script>
 </body>
 </html>
