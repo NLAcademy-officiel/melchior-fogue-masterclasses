@@ -26,7 +26,10 @@ section.block{padding-top:38px;padding-bottom:38px}section.block h2{font-size:23
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
 .card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
-.cover{aspect-ratio:4/3;background:var(--navy);position:relative;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}
+.cover{aspect-ratio:4/3;position:relative;overflow:hidden}
+/* Plaque de présentation : toute couverture s’affiche comme un livre. */
+.plate{background:radial-gradient(circle at 50% 35%,#fff,#ece7d9);display:flex;align-items:center;justify-content:center}
+.plate img{width:auto;height:88%;aspect-ratio:3/4;object-fit:cover;border-radius:3px 9px 9px 3px;box-shadow:inset 0 0 0 1px #0002,-3px 0 0 #070b16,14px 18px 30px #10172b55}
 .badge{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--navy);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:850}
 .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.body h3{font-size:17px}.body p{margin:0;color:var(--muted);font-size:14px}
 .tag{font-size:12px;font-weight:700;color:#8a6516;text-transform:uppercase;letter-spacing:.8px}
@@ -39,7 +42,7 @@ section.block{padding-top:38px;padding-bottom:38px}section.block h2{font-size:23
 .steps b{display:block;color:var(--navy)}.steps span{font-size:14px;color:var(--muted)}
 /* page produit */
 .product{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"cover buy" "info buy";gap:22px;align-items:start;padding-top:24px;padding-bottom:40px}
-.p-cover{grid-area:cover;border-radius:18px;overflow:hidden;background:var(--navy)}.p-cover img{width:100%;height:auto}
+.p-cover{grid-area:cover;border-radius:18px;overflow:hidden;padding:28px}.p-cover img{width:min(100%,400px);height:auto}
 .p-buy{grid-area:buy;position:sticky;top:86px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 .p-buy h1{font-size:23px}.p-buy .price{font-size:30px}
 .facts{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px;display:grid;gap:7px}.facts li:before{content:"✓";color:#8a6516;font-weight:900;margin-right:9px}

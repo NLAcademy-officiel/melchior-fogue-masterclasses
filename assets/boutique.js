@@ -74,7 +74,7 @@ async function sendCode(address) {
   try {
     const { res, data } = await post(AUTH + "/otp", { email:address, create_user:true });
     if (res.status === 429) throw new Error("Trop de demandes. Patiente quelques minutes avant de réessayer.");
-    if (!res.ok) throw new Error(data.msg || data.message || "Impossible d’envoyer le code.");
+    if (!res.ok) throw new Error("L’envoi du code est momentanément indisponible. Contacte-nous sur WhatsApp : +225 77 05 93 01.");
     email = address;
     $("emailForm").hidden = true; $("otpForm").hidden = false;
     $("authHelp").textContent = `Saisis le code envoyé à ${address}. Regarde aussi les courriers indésirables.`;
@@ -113,11 +113,14 @@ async function showAccount() {
   try {
     const headers = { apikey:KEY, Authorization:"Bearer " + s.access_token };
     const get = async path => { const r = await fetch(REST + path, { headers }); if (!r.ok) throw new Error("Impossible de charger les données du compte."); return r.json(); };
+    /* Les liens ne sont fournis que par le serveur, pour les accès actifs de ce client. */
+    const links = post(CHECKOUT, { action:"downloads" }, s.access_token).then(r => r.data.downloads || []).catch(() => []);
     const [orders, access] = await Promise.all([
       get("/orders?select=id,status,total_xof,created_at,order_items(product_title),payments(status)&order=created_at.desc"),
-      get("/entitlements?select=id,status,granted_at,products(title)&order=granted_at.desc")
+      get("/entitlements?select=id,product_id,status,granted_at,products(title)&order=granted_at.desc")
     ]);
-    const products = access.map(a => `<article class="panel"><span class="tag">Produit acheté</span><h3>${esc(a.products?.title || "Ressource numérique")}</h3><p>Accès ${a.status === "active" ? "actif" : "désactivé"} depuis le ${day(a.granted_at)}</p><p>Ton lien de téléchargement est envoyé à ton adresse email.</p></article>`);
+    const urls = new Map((await links).map(l => [l.product_id, l.url]));
+    const products = access.map(a => `<article class="panel"><span class="tag">Produit acheté</span><h3>${esc(a.products?.title || "Ressource numérique")}</h3><p>Accès ${a.status === "active" ? "actif" : "désactivé"} depuis le ${day(a.granted_at)}</p>${a.status === "active" && urls.get(a.product_id)?.startsWith("https://") ? `<a class="btn gold full" href="${esc(urls.get(a.product_id))}" target="_blank" rel="noopener">Télécharger mon produit</a>` : "<p>Ton lien de téléchargement est envoyé à ton adresse email.</p>"}</article>`);
     const history = orders.map(o => {
       const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
       return `<article class="panel"><span class="tag">Commande ${esc(o.id.slice(0, 8).toUpperCase())}</span><h3>${esc(o.order_items?.map(i => i.product_title).join(", ") || "Commande")}</h3><p><b>${money(o.total_xof)}</b> · ${day(o.created_at)}</p><p>Commande : ${esc(ORDER_STATUS[o.status] || o.status)}</p><p>Paiement : ${esc(PAY_STATUS[pay?.status] || "—")}</p></article>`;
@@ -185,7 +188,7 @@ if ($("products")) {
     const q = $("search").value.trim().toLocaleLowerCase("fr");
     const list = all.filter(p => (category === "all" || p.category === category) && (!q || [p.title, p.short_description, p.description].join(" ").toLocaleLowerCase("fr").includes(q)));
     $("products").innerHTML = list.map(p => `<a class="card" href="/produit/${encodeURIComponent(p.slug)}">
-      <div class="cover"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
+      <div class="cover plate"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
       <div class="body"><span class="tag">${esc(CATEGORIES[p.category] || "Ressource")}</span><h3>${esc(p.title)}</h3><p>${esc(p.short_description)}</p><div class="prices">${priceHtml(p)}</div><span class="btn dark full">Découvrir le produit</span></div></a>`).join("")
       || `<div class="empty">${all.length ? "Aucun produit ne correspond à ta recherche." : "Les premiers produits arrivent bientôt."}</div>`;
   };

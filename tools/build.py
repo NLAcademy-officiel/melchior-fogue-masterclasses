@@ -49,13 +49,14 @@ def product(title, desc, url, image):
     return head(title, desc, url, image) + '<body class="has-buybar">' + HEADER + '''
 <div class="wrap"><p class="empty" id="unavailable" style="margin:30px 0" hidden></p></div>
 <main class="wrap product" id="product">
-<div class="p-cover"><img id="pCover" src="/assets/cover-default.png" alt="" width="1200" height="900"></div>
+<div class="p-cover plate"><img id="pCover" src="/assets/cover-default.png" alt="" width="750" height="1000"></div>
 <aside class="p-buy panel"><span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1><p id="pSummary" style="margin:0"></p>
 <div class="prices" id="pPrices"></div><button class="btn gold full" type="button" data-buy="" disabled>Acheter maintenant</button>
 <ul class="facts"><li>Paiement en ligne sécurisé</li><li>Accès envoyé par email après confirmation</li><li data-only-ai>Format PDF</li><li data-only-ai>3 jours d’accompagnement par Melchior Fogué</li></ul></aside>
 <div class="p-info">
 <section class="panel"><h2>Présentation</h2><p id="pDescription"></p></section>
 <section class="panel" data-only-ai><h2>Ce que tu obtiens</h2><ul><li>L’ebook PDF pour apprendre à démarrer avec l’intelligence artificielle en partant de zéro.</li><li>Un accompagnement humain et individuel, assuré directement par Melchior Fogué pendant 3 jours.</li><li>Des échanges sur WhatsApp et Zoom.</li></ul></section>
+<section class="panel" data-only-ai><h2>Au sommaire de l’ebook</h2><ol><li>Comprendre comment l’IA peut aider à gagner de l’argent</li><li>Choisir une méthode adaptée à son niveau</li><li>Sept idées d’activités concrètes</li><li>Les outils et les bons réflexes</li><li>Créer une offre que les clients comprennent</li><li>Trouver ses premiers clients</li><li>Transformer une vente en activité durable</li><li>Plan d’action sur 30 jours</li><li>Prompts prêts à utiliser</li><li>Modèles pratiques et checklist</li></ol></section>
 <section class="panel" data-only-ai><h2>L’accompagnement de 3 jours</h2><ol><li>Après ton paiement, tu reçois un email de confirmation.</li><li>Réponds à cet email avec ton numéro WhatsApp et tes disponibilités.</li><li>L’accompagnement s’organise sur WhatsApp et Zoom.</li></ol></section>
 <section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email de ton compte.</p></section>
 <section class="panel"><h2>Questions fréquentes</h2>
@@ -86,7 +87,10 @@ def art(name, size, lines, big, sub):
     d.text((80, H - 100), sub, font=font("Regular", 30), fill="#c8cede")
     im.save(R / "assets" / name, optimize=True)
 title = ["Générer de l’argent", "avec l’IA", "en partant de zéro"]
-art("cover-generer-argent-ia.png", (1200, 900), title, 92, "Ebook PDF  ·  Accompagnement 3 jours")
-art("og-generer-argent-ia.png", (1200, 630), title, 74, "Ebook PDF  ·  Accompagnement 3 jours")
+og = Image.new("RGB", (1200, 630), NAVY); d = ImageDraw.Draw(og)
+book = Image.open(R / "assets" / "cover-generer-argent-ia.png").resize((405, 540), Image.LANCZOS); og.paste(book, (90, 45))
+for i, t in enumerate(["Générer de", "l’argent avec", "l’IA en partant", "de zéro"]): d.text((560, 110 + i * 82), t, font=font("Bold", 62), fill=GOLD if i > 1 else WHITE)
+d.text((560, 480), "Ebook PDF + accompagnement 3 jours", font=font("Regular", 28), fill="#c8cede")
+og.save(R / "assets" / "og-generer-argent-ia.png", optimize=True)
 art("og-boutique.png", (1200, 630), ["Boutique digitale", "Melchior Fogué"], 86, "Ebooks, formations et ressources pratiques")
 art("cover-default.png", (1200, 900), ["Ressource", "numérique"], 92, "Boutique Melchior Fogué")
