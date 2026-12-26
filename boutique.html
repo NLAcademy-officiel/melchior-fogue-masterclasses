@@ -79,10 +79,13 @@ function renderProducts() {
       ? '<img src="' + escapeHtml(product.cover_image_url) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
       : '<span>MF</span>';
     const description = product.short_description || product.description || "Découvre cette ressource numérique.";
-    const purchaseButton = '<button class="buy buy-now" type="button" data-product-id="' + escapeHtml(product.id) + '">Acheter maintenant ↗</button>';\n    const oldPrice = Number(product.original_price_xof || 0);\n    const discount = oldPrice > Number(product.price_xof) ? Math.round((1 - Number(product.price_xof) / oldPrice) * 100) : 0;\n    const priceHtml = (oldPrice > Number(product.price_xof) ? '<span class="old-price">' + money(oldPrice) + '</span><span class="discount">-' + discount + '%</span><br>' : '') + money(product.price_xof);
+    const purchaseButton = '<button class="buy buy-now" type="button" data-product-id="' + escapeHtml(product.id) + '">Acheter maintenant ↗</button>';
+    const oldPrice = Number(product.original_price_xof || 0);
+    const discount = oldPrice > Number(product.price_xof) ? Math.round((1 - Number(product.price_xof) / oldPrice) * 100) : 0;
+    const priceHtml = (oldPrice > Number(product.price_xof) ? '<span class="old-price">' + money(oldPrice) + '</span><span class="discount">-' + discount + '%</span><br>' : '') + money(product.price_xof);
     return '<article class="product"><div class="cover">' + cover + '</div><div class="product-body"><span class="tag">' +
       escapeHtml(categoryNames[product.category] || "Ressource numérique") + '</span><h3>' + escapeHtml(product.title) +
-      '</h3><p>' + escapeHtml(description) + '</p><div class="product-foot"><span class="price">' + money(product.price_xof) +
+      '</h3><p>' + escapeHtml(description) + '</p><div class="product-foot"><span class="price">' + priceHtml +
       '</span>' + purchaseButton + '</div></div></article>';
   }).join("");
 }
