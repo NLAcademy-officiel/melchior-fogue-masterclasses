@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/boutique", "destination": "/boutique.html" },
+    { "source": "/admin", "destination": "/admin.html" },
     { "source": "/produit/generer-argent-avec-ia-de-zero", "destination": "/p/generer-argent-avec-ia-de-zero.html" },
     { "source": "/produit/:slug", "destination": "/produit.html" }
   ]

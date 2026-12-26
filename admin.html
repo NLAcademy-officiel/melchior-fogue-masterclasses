@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#10172b"><title>Admin — Melchior Fogué</title>
+<link rel="stylesheet" href="/assets/admin.css"></head><body>
+<header><a href="/boutique.html"><span class="logo">MF</span> Admin</a><div id="tools" hidden><button id="refresh" type="button">Actualiser</button><button id="logout" type="button">Sortir</button></div></header>
+<main>
+<form id="login" class="card login"><h1>Espace administrateur</h1><p>Réservé au propriétaire de la boutique.</p>
+<input id="email" type="email" autocomplete="username" required placeholder="Email" aria-label="Email">
+<input id="password" type="password" autocomplete="current-password" required placeholder="Mot de passe" aria-label="Mot de passe">
+<button class="primary">Se connecter</button></form>
+<p id="msg" role="status"></p>
+<div id="dash" hidden>
+<div class="kpis" id="kpis"></div>
+<section class="card"><h2>Revenus des 14 derniers jours</h2><div class="chart" id="chart"></div></section>
+<section class="card"><h2>Produits</h2><div id="products"></div></section>
+<section class="card"><div class="row"><h2>Commandes</h2><button id="csv" type="button">Exporter CSV</button></div>
+<input id="search" type="search" placeholder="Chercher un email…" aria-label="Chercher un email">
+<div class="chips" id="chips"><button class="on" data-f="all" type="button">Toutes</button><button data-f="paid" type="button">Payées</button><button data-f="pending" type="button">En attente</button><button data-f="failed" type="button">Échouées</button></div>
+<div id="orders"></div></section>
+</div></main><script src="/assets/admin.js"></script></body></html>
