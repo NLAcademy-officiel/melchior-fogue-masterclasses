@@ -79,11 +79,11 @@ function renderProducts() {
       ? '<img src="' + escapeHtml(product.cover_image_url) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">'
       : '<span>MF</span>';
     const description = product.short_description || product.description || "Découvre cette ressource numérique.";
-    const contactUrl = "https://wa.me/22577059301?text=" + encodeURIComponent("Bonjour, je souhaite avoir des informations sur : " + product.title);
+    const purchaseButton = '<button class="buy buy-now" type="button" data-product-id="' + escapeHtml(product.id) + '">Acheter maintenant ↗</button>';
     return '<article class="product"><div class="cover">' + cover + '</div><div class="product-body"><span class="tag">' +
       escapeHtml(categoryNames[product.category] || "Ressource numérique") + '</span><h3>' + escapeHtml(product.title) +
       '</h3><p>' + escapeHtml(description) + '</p><div class="product-foot"><span class="price">' + money(product.price_xof) +
-      '</span><a class="buy" href="' + contactUrl + '" target="_blank" rel="noopener noreferrer">Demander des informations ↗</a></div></div></article>';
+      '</span>' + purchaseButton + '</div></div></article>';
   }).join("");
 }
 
@@ -112,6 +112,8 @@ searchNode.addEventListener("input", renderProducts);
 loadProducts();
 
 const AUTH_URL = SUPABASE_URL + "/auth/v1";
+const CHECKOUT_URL = SUPABASE_URL + "/functions/v1/saspay-checkout";
+let pendingProductId = null;
 const modal = document.getElementById("accountModal");
 const emailForm = document.getElementById("emailForm");
 const otpForm = document.getElementById("otpForm");
@@ -217,6 +219,61 @@ document.getElementById("signOut").addEventListener("click",async()=>{
   clearSession(); accountArea.hidden=true; openAccountModal();
 });
 loadCustomerAccount();
+verifyReturnedPayment();
+
+async function startCheckout(productId) {
+  const session=getSession();
+  if(!session?.access_token) { pendingProductId=productId; openAccountModal(); setAuthStatus("Connecte-toi pour poursuivre ton achat."); return; }
+  const button=document.querySelector('[data-product-id="'+CSS.escape(productId)+'"]');
+  if(button) { button.disabled=true; button.textContent="Préparation du paiement…"; }
+  try {
+    const response=await fetch(CHECKOUT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json",apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token},
+      body:JSON.stringify({action:"create",product_ids:[productId],request_id:crypto.randomUUID()})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || !data.checkout_url) throw new Error(data.error || "Impossible de créer le paiement.");
+    window.location.assign(data.checkout_url);
+  } catch(error) {
+    alert(error.message);
+    if(button) { button.disabled=false; button.textContent="Acheter maintenant ↗"; }
+  }
+}
+productsNode.addEventListener("click",event=>{
+  const button=event.target.closest("[data-product-id]");
+  if(button) startCheckout(button.dataset.productId);
+});
+async function verifyReturnedPayment() {
+  const params=new URLSearchParams(window.location.search);
+  const orderId=params.get("order");
+  if(params.get("payment")!=="returned" || !orderId) return;
+  const session=getSession();
+  if(!session?.access_token) {
+    pendingProductId=null;
+    openAccountModal();
+    setAuthStatus("Connecte-toi avec l’adresse utilisée lors du paiement pour vérifier ta commande.");
+    return;
+  }
+  accountArea.hidden=false;
+  accountArea.scrollIntoView({behavior:"smooth"});
+  accountContent.innerHTML='<div class="account-empty">Vérification du paiement auprès de SASPAY…</div>';
+  try {
+    const response=await fetch(CHECKOUT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json",apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token},
+      body:JSON.stringify({action:"verify",order_id:orderId})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error || "Vérification impossible.");
+    if(data.status==="paid") accountContent.innerHTML='<div class="account-empty">Paiement confirmé. Tes achats sont activés dans ton espace client.</div>';
+    else accountContent.innerHTML='<div class="account-empty">Le paiement est encore en attente de confirmation SASPAY. Ne paie pas une deuxième fois. Tu peux actualiser cet espace dans quelques instants.</div>';
+    await loadCustomerAccount();
+  } catch(error) {
+    accountContent.innerHTML='<div class="account-empty">'+escapeHtml(error.message)+'</div>';
+  }
+  history.replaceState({},document.title,window.location.pathname);
+}
 </script>
 </body>
 </html>
