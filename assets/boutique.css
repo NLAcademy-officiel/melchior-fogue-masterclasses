@@ -27,7 +27,7 @@ section.block{padding-top:38px;padding-bottom:38px}section.block h2{font-size:23
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
 .card:hover{box-shadow:var(--shadow);transform:translateY(-3px)}
 .cover{aspect-ratio:4/3;background:var(--navy);position:relative;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}
-.badge{position:absolute;top:12px;left:12px;background:var(--gold);color:var(--navy);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:850}
+.badge{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--navy);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:850}
 .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.body h3{font-size:17px}.body p{margin:0;color:var(--muted);font-size:14px}
 .tag{font-size:12px;font-weight:700;color:#8a6516;text-transform:uppercase;letter-spacing:.8px}
 .prices{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:auto}
