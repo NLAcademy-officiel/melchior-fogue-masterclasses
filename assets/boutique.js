@@ -239,6 +239,19 @@ if ($("products")) {
   }));
 }
 
+/* Offre limitée : pourcentage calculé par le serveur à partir des ventes payées. Rien n'est affiché s'il est indisponible. */
+async function showStock(productId) {
+  try {
+    const r = await fetch(GUEST);
+    const d = await r.json();
+    if (!r.ok || d.product_id !== productId || !Number.isFinite(d.remaining_percent)) return;
+    document.querySelectorAll("[data-stock-percent]").forEach(n => n.textContent = d.remaining_percent);
+    $("stock").hidden = false; $("barStock").hidden = false;
+    requestAnimationFrame(() => { $("stockFill").style.width = d.remaining_percent + "%"; });
+    if (d.sold_out) document.querySelectorAll("[data-buy]").forEach(b => { b.disabled = true; b.textContent = "Offre terminée"; });
+  } catch {}
+}
+
 /* ---------- Page produit ---------- */
 if ($("product")) {
   const slug = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html$/, "");
@@ -255,6 +268,7 @@ if ($("product")) {
     $("pPrices").innerHTML = priceHtml(p);
     $("barPrices").innerHTML = `<span class="price">${money(p.price_xof)}</span>` + (discountOf(p) ? `<span class="old">${money(p.original_price_xof)}</span>` : "");
     document.querySelectorAll("[data-buy]").forEach(b => { b.dataset.buy = p.id; b.disabled = false; });
+    showStock(p.id);
     /* Contenu propre à l’ebook IA : masqué pour les autres produits. */
     if (slug !== "generer-argent-avec-ia-de-zero") document.querySelectorAll("[data-only-ai]").forEach(n => n.remove());
   }).catch(() => unavailable("Impossible de charger ce produit. Réessaie dans un instant."));

@@ -51,7 +51,8 @@ def product(title, desc, url, image):
 <main class="wrap product" id="product">
 <div class="p-cover plate"><img id="pCover" src="/assets/cover-default.png" alt="" width="750" height="1000"></div>
 <aside class="p-buy panel"><span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1><p id="pSummary" style="margin:0"></p>
-<div class="prices" id="pPrices"></div><button class="btn gold full" type="button" data-buy="" disabled>Acheter maintenant</button>
+<div class="prices" id="pPrices"></div><div class="stock" id="stock" hidden><div class="stock-row"><span>Offre limitée</span><b><span data-stock-percent></span> % restant</b></div><div class="stock-bar"><i id="stockFill"></i></div></div>
+<button class="btn gold full" type="button" data-buy="" disabled>Acheter maintenant</button>
 <ul class="facts"><li>Paiement en ligne sécurisé</li><li>Accès envoyé par email après confirmation</li><li data-only-ai>Format PDF</li><li data-only-ai>3 jours d’accompagnement par Melchior Fogué</li></ul></aside>
 <div class="p-info">
 <section class="panel"><h2>Présentation</h2><p id="pDescription"></p></section>
@@ -65,7 +66,7 @@ def product(title, desc, url, image):
 <details><summary>Je n’ai pas reçu l’email, que faire ?</summary><p>Vérifie tes courriers indésirables, ne paie pas une deuxième fois, puis contacte-nous sur WhatsApp.</p></details>
 <details data-only-ai><summary>Des revenus sont-ils garantis ?</summary><p>Non. Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.</p></details></section>
 </div></main>
-<div class="buybar"><div id="barPrices"></div><button class="btn gold" type="button" data-buy="" disabled>Acheter maintenant</button></div>
+<div class="buybar"><div><div id="barPrices"></div><small class="bar-stock" id="barStock" hidden>Offre limitée : <span data-stock-percent></span> % restant</small></div><button class="btn gold" type="button" data-buy="" disabled>Acheter maintenant</button></div>
 ''' + FOOTER
 
 (R / "produit.html").write_text(product("Produit — Boutique Melchior Fogué", "Ressources numériques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png"), encoding="utf-8")

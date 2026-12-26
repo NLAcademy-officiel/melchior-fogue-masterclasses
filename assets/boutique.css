@@ -69,3 +69,13 @@ footer{background:var(--navy);color:#c8cede;padding:28px 0;font-size:14px}footer
 }
 @media(max-width:340px){.brand span.name{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Bouton d'achat : pulsation */
+[data-buy]:not(:disabled){animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(240,189,79,.75)}50%{transform:scale(1.035)}70%{box-shadow:0 0 0 12px rgba(240,189,79,0)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(240,189,79,0)}}
+/* Compteur d'offre limitée */
+.stock-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:750;color:var(--navy);margin-bottom:6px}
+.stock-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.stock-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e5872b,var(--gold));transition:width 1.2s ease}
+.bar-stock{display:block;font-size:12px;font-weight:750;color:#8a6516}
+@media(prefers-reduced-motion:reduce){[data-buy]{animation:none!important}}
