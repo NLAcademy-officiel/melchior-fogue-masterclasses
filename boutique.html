@@ -178,6 +178,7 @@ async function verifyEmailCode(event) {
     saveSession({access_token:data.access_token, refresh_token:data.refresh_token, expires_at:Date.now() + (data.expires_in || 3600)*1000, user:data.user});
     closeAccountModal();
     await loadCustomerAccount();
+    if (pendingProductId) { const productId=pendingProductId; pendingProductId=null; startCheckout(productId); }
   } catch(error) { setAuthStatus(error.message, true); }
 }
 async function loadCustomerAccount() {
