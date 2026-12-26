@@ -4,6 +4,7 @@ const KEY = "sb_publishable_EPZQvtlclLxOMb-pgSu32A_zFDfmrGL"; // clé publique u
 const AUTH = SUPABASE_URL + "/auth/v1";
 const REST = SUPABASE_URL + "/rest/v1";
 const CHECKOUT = SUPABASE_URL + "/functions/v1/saspay-checkout";
+const GUEST = SUPABASE_URL + "/functions/v1/guest-checkout";
 const SESSION = "mf_customer_session";
 const PENDING = "mf_pending_product";
 const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png" };
@@ -31,7 +32,18 @@ document.body.insertAdjacentHTML("beforeend", `
   <button class="link" id="resend" type="button">Renvoyer le code</button><button class="link" id="changeEmail" type="button">Modifier l’adresse email</button></form>
  <p class="status" id="authStatus" role="status" aria-live="polite"></p>
 </section></div>`);
+document.body.insertAdjacentHTML("beforeend", `
+<div class="modal" id="payModal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+ <button class="close" id="payClose" type="button" aria-label="Fermer">×</button>
+ <h2 id="payTitle">Où envoyer ton produit ?</h2>
+ <p>Aucun compte à créer. Ton produit sera envoyé à cette adresse après le paiement.</p>
+ <form id="payForm"><input id="payEmail" type="email" autocomplete="email" required placeholder="Ton adresse email" aria-label="Adresse email">
+  <input id="payEmail2" type="email" autocomplete="email" required placeholder="Confirme ton adresse email" aria-label="Confirmation de l’adresse email">
+  <button class="btn gold full" id="paySubmit">Continuer vers le paiement</button></form>
+ <p class="status" id="payError" role="status" aria-live="polite"></p>
+</section></div>`);
 document.querySelector("header").insertAdjacentHTML("afterend", `
+<div class="wrap"><p class="panel status" id="guestStatus" role="status" style="margin-top:20px" hidden></p></div>
 <section class="account wrap" id="account" hidden>
  <div class="account-head"><div><h2>Mon espace client</h2><div id="accountEmail"></div></div><div class="cta"><button class="btn ghost" id="accountHide" type="button">Fermer</button><button class="btn dark" id="signOut" type="button">Se déconnecter</button></div></div>
  <p class="status" id="payStatus" role="status"></p>
@@ -138,29 +150,56 @@ $("signOut").addEventListener("click", async () => {
 });
 
 /* ---------- Paiement ---------- */
+let guestProduct = null;
 async function checkout(productId) {
   if (busy) return;
   const s = await session();
-  if (!s) { sessionStorage.setItem(PENDING, productId); return openAuth("Connecte-toi pour poursuivre ton achat."); }
+  if (!s) { guestProduct = productId; $("payModal").hidden = false; status("payError", ""); $("payEmail").focus(); return; }
+  pay(CHECKOUT, { action:"create", product_ids:[productId], request_id:crypto.randomUUID() }, s.access_token, alert);
+}
+async function pay(endpoint, body, token, fail) {
   busy = true;
-  const buttons = [...document.querySelectorAll("[data-buy]")];
+  const buttons = [...document.querySelectorAll("[data-buy], #paySubmit")];
+  const labels = buttons.map(b => b.textContent);
   buttons.forEach(b => { b.disabled = true; b.textContent = "Préparation du paiement…"; });
+  const reset = () => { busy = false; buttons.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; }); };
   try {
-    const { res, data } = await post(CHECKOUT, { action:"create", product_ids:[productId], request_id:crypto.randomUUID() }, s.access_token);
+    const { res, data } = await post(endpoint, body, token);
     if (!res.ok || !data.checkout_url) throw new Error(data.error || "Impossible de créer le paiement.");
     location.assign(data.checkout_url);
-  } catch (e) {
-    alert(e.message); busy = false;
-    buttons.forEach(b => { b.disabled = false; b.textContent = "Acheter maintenant"; });
-  }
+  } catch (e) { reset(); fail(e.message); }
 }
+$("payForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (busy) return;
+  const address = $("payEmail").value.trim().toLowerCase();
+  if (address !== $("payEmail2").value.trim().toLowerCase()) return status("payError", "Les deux adresses email ne sont pas identiques.", true);
+  status("payError", "");
+  pay(GUEST, { action:"create", email:address, product_ids:[guestProduct] }, null, m => status("payError", m, true));
+});
+$("payClose").addEventListener("click", () => { $("payModal").hidden = true; });
+$("payModal").addEventListener("click", e => { if (e.target === $("payModal")) $("payModal").hidden = true; });
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 /* Le retour de la page de paiement ne prouve rien : seul le serveur confirme. */
 async function verifyReturn() {
   const params = new URLSearchParams(location.search);
   const order = params.get("order");
   if (params.get("payment") !== "returned" || !order) return false;
   const s = await session();
-  if (!s) { openAuth("Connecte-toi avec l’email de ta commande pour vérifier le paiement."); return true; }
+  if (!s) {
+    const box = $("guestStatus");
+    box.hidden = false; box.textContent = "Vérification du paiement…";
+    try {
+      const { res, data } = await post(GUEST, { action:"verify", order_id:order });
+      if (!res.ok) throw new Error();
+      box.textContent = data.status === "paid"
+        ? "Paiement confirmé. Ton produit est envoyé à l’adresse email indiquée. Pense à vérifier tes courriers indésirables."
+        : "Paiement pas encore confirmé. Ne paie pas une deuxième fois : recharge cette page dans quelques instants.";
+      box.className = "panel status " + (data.status === "paid" ? "ok" : "err");
+      if (data.status === "paid") history.replaceState({}, "", location.pathname);
+    } catch { box.textContent = "Vérification impossible pour le moment. Ne paie pas une deuxième fois."; box.className = "panel status err"; }
+    return true;
+  }
   await showAccount();
   status("payStatus", "Vérification du paiement…");
   try {

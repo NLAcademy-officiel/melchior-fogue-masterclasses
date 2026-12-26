@@ -38,7 +38,7 @@ home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ress
 <div class="grid" id="products" aria-live="polite"><div class="empty">Chargement des produits…</div></div></section>
 <section class="block wrap"><h2>Comment acheter ?</h2><div class="steps">
 <div class="panel"><b>1. Choisis ton produit</b><span>Consulte sa page détaillée.</span></div>
-<div class="panel"><b>2. Connecte-toi</b><span>Avec le code à 6 chiffres reçu par email.</span></div>
+<div class="panel"><b>2. Indique ton email</b><span>Aucun compte à créer avant de payer.</span></div>
 <div class="panel"><b>3. Paie en ligne</b><span>Sur la page de paiement sécurisée.</span></div>
 <div class="panel"><b>4. Reçois ton accès</b><span>Par email, après confirmation du paiement.</span></div></div></section>
 <section class="block wrap" id="a-propos"><div class="panel"><h2>À propos</h2><p>Je suis Melchior Fogué. Je partage des contenus sur le business, l’intelligence artificielle et la motivation, et je propose ici mes ressources numériques.</p></div></section>
@@ -58,9 +58,9 @@ def product(title, desc, url, image):
 <section class="panel" data-only-ai><h2>Ce que tu obtiens</h2><ul><li>L’ebook PDF pour apprendre à démarrer avec l’intelligence artificielle en partant de zéro.</li><li>Un accompagnement humain et individuel, assuré directement par Melchior Fogué pendant 3 jours.</li><li>Des échanges sur WhatsApp et Zoom.</li></ul></section>
 <section class="panel" data-only-ai><h2>Au sommaire de l’ebook</h2><ol><li>Comprendre comment l’IA peut aider à gagner de l’argent</li><li>Choisir une méthode adaptée à son niveau</li><li>Sept idées d’activités concrètes</li><li>Les outils et les bons réflexes</li><li>Créer une offre que les clients comprennent</li><li>Trouver ses premiers clients</li><li>Transformer une vente en activité durable</li><li>Plan d’action sur 30 jours</li><li>Prompts prêts à utiliser</li><li>Modèles pratiques et checklist</li></ol></section>
 <section class="panel" data-only-ai><h2>L’accompagnement de 3 jours</h2><ol><li>Après ton paiement, tu reçois un email de confirmation.</li><li>Réponds à cet email avec ton numéro WhatsApp et tes disponibilités.</li><li>L’accompagnement s’organise sur WhatsApp et Zoom.</li></ol></section>
-<section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email de ton compte.</p></section>
+<section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email que tu indiques au moment de payer.</p></section>
 <section class="panel"><h2>Questions fréquentes</h2>
-<details><summary>Faut-il créer un mot de passe ?</summary><p>Non. Tu te connectes avec un code à 6 chiffres reçu par email.</p></details>
+<details><summary>Faut-il créer un compte pour payer ?</summary><p>Non. Indique simplement ton adresse email : c’est là que tu reçois ton produit.</p></details>
 <details><summary>Quand vais-je recevoir mon produit ?</summary><p>Après la confirmation du paiement, par email.</p></details>
 <details><summary>Je n’ai pas reçu l’email, que faire ?</summary><p>Vérifie tes courriers indésirables, ne paie pas une deuxième fois, puis contacte-nous sur WhatsApp.</p></details>
 <details data-only-ai><summary>Des revenus sont-ils garantis ?</summary><p>Non. Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.</p></details></section>
