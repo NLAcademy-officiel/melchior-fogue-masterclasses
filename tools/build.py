@@ -22,16 +22,19 @@ HEADER = '''<header><div class="wrap bar">
 <button class="btn gold" type="button" data-login>Se connecter</button></div></header>'''
 
 FOOTER = '''<footer><div class="wrap"><span>© 2026 Melchior Fogué · Boutique digitale</span>
-<span><a href="/index.html">Masterclasses</a> · <a href="https://wa.me/22577059301">WhatsApp</a> · <a href="mailto:nlacademy.campus@gmail.com">Email</a></span></div></footer>
+<span><a href="/index.html">Masterclasses</a> · <a href="https://wa.me/22577059301">WhatsApp : +225 77 05 93 01</a> · <a href="mailto:nlacademy.campus@gmail.com">Email</a></span></div></footer>
 <script src="/assets/boutique.js"></script></body></html>
 '''
 
 home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ressources pratiques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png") + '<body>' + HEADER + '''
-<section class="hero"><div class="wrap">
-<img class="avatar" src="/melchior-fogue.webp" alt="Melchior Fogué" width="96" height="96"><div class="who">Melchior Fogué</div>
-<h1>Transforme tes idées en compétences et tes compétences en opportunités.</h1>
+<section class="hero vivid"><div class="glow g1"></div><div class="glow g2"></div><div class="wrap">
+<div class="ring"><img class="avatar" src="/melchior-fogue.webp" alt="Melchior Fogué" width="96" height="96"></div><div class="who">Melchior Fogué</div>
+<h1>Transforme tes idées en compétences et tes compétences en <em>opportunités.</em></h1>
 <p>Découvre des ebooks, formations et ressources pratiques pour développer tes compétences, utiliser l’intelligence artificielle et créer de nouvelles opportunités.</p>
-<div class="cta"><a class="btn gold" href="#boutique">Découvrir la boutique</a><a class="btn ghost" href="#products">Voir les produits</a></div></div></section>
+<div class="cta"><a class="btn gold shine" href="#boutique">Découvrir la boutique</a><a class="btn glass" href="#a-propos">Mon parcours</a></div>
+<ul class="domains"><li>🤖 IA</li><li>🎓 EdTech</li><li>💳 FinTech</li><li>🍲 FoodTech</li><li>🚀 SaaS</li></ul>
+<a class="hero-book" href="/produit/generer-argent-avec-ia-de-zero"><img src="/assets/cover-generer-argent-ia.png" alt="" width="750" height="1000"><span><small>À la une</small><b>Générer de l’argent avec l’IA en partant de zéro</b><i>Voir l’ebook →</i></span></a>
+</div></section>
 <section class="block wrap" id="boutique"><h2>Boutique</h2>
 <input class="search" id="search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
 <div class="filters"><button class="chip on" data-category="all">Tout</button><button class="chip" data-category="ebook">Ebooks</button><button class="chip" data-category="formation">Formations</button><button class="chip" data-category="template">Templates</button><button class="chip" data-category="masterclass">Masterclasses</button><button class="chip" data-category="pack_ia">Packs IA</button></div>
@@ -41,7 +44,14 @@ home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ress
 <div class="panel"><b>2. Indique ton email</b><span>Aucun compte à créer avant de payer.</span></div>
 <div class="panel"><b>3. Paie en ligne</b><span>Sur la page de paiement sécurisée.</span></div>
 <div class="panel"><b>4. Reçois ton accès</b><span>Par email, après confirmation du paiement.</span></div></div></section>
-<section class="block wrap" id="a-propos"><div class="panel"><h2>À propos</h2><p>Je suis Melchior Fogué. Je partage des contenus sur le business, l’intelligence artificielle et la motivation, et je propose ici mes ressources numériques.</p></div></section>
+<section class="block wrap" id="a-propos"><div class="panel about">
+<div class="about-head"><img src="/melchior-fogue.webp" alt="Melchior Fogué" width="60" height="60"><div><h2>À propos</h2><span>Entrepreneur technologique</span></div></div>
+<p>Je suis entrepreneur technologique : EdTech, FinTech, FoodTech, création de solutions numériques et de SaaS, avec une expertise en intelligence artificielle.</p>
+<ol class="timeline"><li><b>À 14 ans</b>Je commence mon parcours, puis je crée plusieurs solutions numériques et technologiques.</li><li><b>2021</b>Je crée un robot.</li><li><b>2023</b>Je lance NLAcademy, l’une des structures EdTech d’Afrique francophone.</li><li><b>Ensuite</b>Je crée NL Agent.</li></ol>
+<p class="highlight">J’ai généré plusieurs millions de FCFA uniquement grâce à l’IA.</p>
+<p>Je ne suis pas là juste pour te vendre mon secret, mais pour te donner de la valeur presque gratuitement et t’accompagner. Je réponds personnellement à tout le monde : mon WhatsApp est en pied de page.</p>
+<p class="note">Mon parcours ne garantit pas tes résultats : ils dépendent de ton travail et de ton contexte.</p>
+</div></section>
 ''' + FOOTER
 (R / "boutique.html").write_text(home, encoding="utf-8")
 

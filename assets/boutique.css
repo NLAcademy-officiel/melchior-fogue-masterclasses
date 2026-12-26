@@ -79,3 +79,37 @@ footer{background:var(--navy);color:#c8cede;padding:28px 0;font-size:14px}footer
 .stock-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e5872b,var(--gold));transition:width 1.2s ease}
 .bar-stock{display:block;font-size:12px;font-weight:750;color:#8a6516}
 @media(prefers-reduced-motion:reduce){[data-buy]{animation:none!important}}
+
+/* Accueil vivant */
+.hero.vivid{position:relative;overflow:hidden;background:linear-gradient(160deg,#10172b 0%,#1b2450 60%,#2c1f4a 100%);color:#fff;border:0;padding:42px 0 38px}
+.vivid .wrap{position:relative;z-index:1}
+.glow{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 9s ease-in-out infinite alternate}
+.g1{background:#f0bd4f;top:-140px;right:-90px}.g2{background:#7c4dff;bottom:-150px;left:-110px;animation-delay:-4s}
+.ring{width:112px;height:112px;margin:0 auto 12px;border-radius:50%;padding:4px;position:relative;isolation:isolate;display:grid;place-items:center}
+.ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f0bd4f,#ff7a59,#7c4dff,#3ad1c5,#f0bd4f);animation:spin 5s linear infinite;z-index:-1}
+.ring .avatar{width:104px;height:104px;margin:0;border:3px solid #10172b}
+.vivid .who{color:#fff}.vivid h1{color:#fff}.vivid p{color:#d3d8ea}
+.vivid h1 em{font-style:normal;background:linear-gradient(90deg,#f0bd4f,#ff8a65,#f0bd4f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite}
+.vivid>.wrap>*{animation:rise .7s ease both}.vivid h1{animation-delay:.08s}.vivid p{animation-delay:.16s}.vivid .cta{animation-delay:.24s}
+.glass{background:#ffffff1c;color:#fff;border:1px solid #ffffff4d}
+.shine{position:relative;overflow:hidden;box-shadow:0 8px 28px #f0bd4f66}
+.shine:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:sweep 2.8s ease-in-out infinite}
+.domains{list-style:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0;margin:22px 0 0}
+.domains li{background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700}
+.hero-book{display:flex;align-items:center;gap:14px;text-align:left;max-width:430px;margin:24px auto 0;padding:14px;border-radius:18px;background:#ffffff14;border:1px solid #ffffff2e}
+.hero-book img{width:74px;height:auto;flex:none;border-radius:3px 7px 7px 3px;box-shadow:8px 10px 20px #0007;animation:float 3.5s ease-in-out infinite}
+.hero-book span{display:grid;gap:2px}.hero-book small{color:#f0bd4f;font-weight:800;text-transform:uppercase;letter-spacing:.8px}.hero-book i{font-style:normal;color:#f0bd4f;font-weight:700;font-size:14px}
+.steps .panel{border-top:4px solid var(--gold)}.steps .panel:nth-child(2){border-top-color:#ff8a65}.steps .panel:nth-child(3){border-top-color:#7c4dff}.steps .panel:nth-child(4){border-top-color:#2bbfb3}
+/* À propos */
+.about-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}.about-head img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--gold)}
+.about .about-head h2{margin:0}.about-head span{font-size:14px;color:#8a6516;font-weight:700}
+.timeline{list-style:none;margin:18px 0;padding:0 0 0 18px;border-left:3px solid var(--gold);display:grid;gap:14px}.timeline li{position:relative}.timeline li:before{content:"";position:absolute;left:-26px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--navy);border:3px solid var(--gold);box-sizing:border-box}.timeline b{display:block;color:var(--navy)}
+.highlight{background:linear-gradient(100deg,#10172b,#2c1f4a);color:#fff;border-radius:14px;padding:14px 16px;font-weight:800}
+.note{font-size:13px;color:var(--muted)}
+@keyframes drift{to{transform:translate(-40px,50px) scale(1.15)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flow{to{background-position:-200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes sweep{55%,100%{left:130%}}
+@keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.glow,.ring:before,.vivid h1 em,.vivid>.wrap>*,.shine:after,.hero-book img{animation:none!important}}
