@@ -19,10 +19,11 @@ def head(title, desc, url, image):
 HEADER = '''<header><div class="wrap bar">
 <a class="brand" href="/boutique.html"><span class="logo">MF</span><span class="name">Melchior Fogué</span></a>
 <nav class="links"><a href="/boutique.html">Accueil</a><a href="/boutique.html#boutique">Boutique</a><a href="/boutique.html#a-propos">À propos</a><a href="#" data-account>Mon espace client</a></nav>
-<button class="btn gold" type="button" data-login>Se connecter</button></div></header>'''
+<button class="btn gold" type="button" data-login>Se connecter</button></div>
+<nav class="mnav wrap"><a href="/boutique.html">🏠<br>Accueil</a><a href="/boutique.html#boutique">🛍️<br>Boutique</a><a href="/boutique.html#a-propos">👤<br>À propos</a><a href="#" data-account>📚<br>Mes achats</a></nav></header>'''
 
 FOOTER = '''<footer><div class="wrap"><span>© 2026 Melchior Fogué · Boutique digitale</span>
-<span><a href="/index.html">Masterclasses</a> · <a href="https://wa.me/22577059301">WhatsApp : +225 77 05 93 01</a> · <a href="mailto:nlacademy.campus@gmail.com">Email</a></span></div></footer>
+<span><a href="/index.html">Masterclasses</a> · <a href="https://wa.me/2250777059301">WhatsApp : +225 07 77 05 93 01</a> · <a href="mailto:nlacademy.campus@gmail.com">Email</a></span></div></footer>
 <script src="/assets/boutique.js"></script></body></html>
 '''
 
@@ -34,6 +35,12 @@ home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ress
 <div class="cta"><a class="btn gold shine" href="#boutique">Découvrir la boutique</a><a class="btn glass" href="#a-propos">Mon parcours</a></div>
 <ul class="domains"><li>🤖 IA</li><li>🎓 EdTech</li><li>💳 FinTech</li><li>🍲 FoodTech</li><li>🚀 SaaS</li></ul>
 <a class="hero-book" href="/produit/generer-argent-avec-ia-de-zero"><img src="/assets/cover-generer-argent-ia.png" alt="" width="750" height="1000"><span><small>À la une</small><b>Générer de l’argent avec l’IA en partant de zéro</b><i>Voir l’ebook →</i></span></a>
+</div></section>
+<section class="block wrap" id="nouveautes"><h2>🔥 À découvrir maintenant</h2>
+<img class="banner" src="/assets/banner-nouveautes.jpg" alt="Les ebooks L’Art de la vente et du Closing et Guide pratique à la DV Loterie, par Melchior Fogué" width="1536" height="1024">
+<div class="promos">
+<article class="promo p-sale"><a href="/produit/art-vente-closing"><img src="/assets/cover-vente-closing.jpg" alt="L’Art de la vente et du Closing" width="710" height="952" loading="lazy"></a><div><h3>Arrête de perdre des ventes sur « Je vais réfléchir »</h3><p>Questions, objections, scripts WhatsApp et méthode C.L.O.S.E.R. pour vendre sans forcer.</p><div class="prices"><span class="price">2 000 FCFA</span></div><a class="btn buy full" href="/produit/art-vente-closing">Je veux ce guide →</a></div></article>
+<article class="promo p-dv"><a href="/produit/guide-pratique-dv-loterie-usa"><img src="/assets/cover-dv-loterie.jpg" alt="Guide pratique à la DV Loterie de USA" width="734" height="974" loading="lazy"></a><div><h3>Prépare ton dossier DV Loterie avant l’ouverture</h3><p>Conditions, documents, photo et formulaire : sois prêt le jour venu.</p><div class="prices"><span class="price">1 899 FCFA</span><span class="old">10 000 FCFA</span><span class="off">-81%</span></div><a class="btn buy full" href="/produit/guide-pratique-dv-loterie-usa">Je me prépare →</a></div></article>
 </div></section>
 <section class="block wrap" id="boutique"><h2>Boutique</h2>
 <input class="search" id="search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
@@ -55,32 +62,54 @@ home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ress
 ''' + FOOTER
 (R / "boutique.html").write_text(home, encoding="utf-8")
 
-def product(title, desc, url, image):
+def banner(cls, kicker, head_, text):
+    return f'<div class="pbanner {cls}"><small>{kicker}</small><h2>{head_}</h2><p>{text}</p></div>'
+
+BANNER = {
+ "art-vente-closing": banner("p-sale", "Manuel pratique de vente et closing", "Vends sans forcer. Conclus avec confiance.", "Pour entrepreneurs, commerciaux, freelances et créateurs : apprends à écouter, questionner et mener ton prospect à une décision claire."),
+ "guide-pratique-dv-loterie-usa": banner("p-dv", "Guide de préparation DV Lottery", "Le jour de l’ouverture, sois prêt.", "La fenêtre d’inscription est courte. Comprends les règles et prépare tes documents à l’avance."),
+}
+INFO = {
+ SLUG: '''<section class="panel" data-only-ai><h2>Ce que tu obtiens</h2><ul><li>L’ebook PDF pour apprendre à démarrer avec l’intelligence artificielle en partant de zéro.</li><li>Un accompagnement humain et individuel, assuré directement par Melchior Fogué pendant 3 jours.</li><li>Des échanges sur WhatsApp et Zoom.</li></ul></section>
+<section class="panel" data-only-ai><h2>Au sommaire de l’ebook</h2><ol><li>Comprendre comment l’IA peut aider à gagner de l’argent</li><li>Choisir une méthode adaptée à son niveau</li><li>Sept idées d’activités concrètes</li><li>Les outils et les bons réflexes</li><li>Créer une offre que les clients comprennent</li><li>Trouver ses premiers clients</li><li>Transformer une vente en activité durable</li><li>Plan d’action sur 30 jours</li><li>Prompts prêts à utiliser</li><li>Modèles pratiques et checklist</li></ol></section>
+<section class="panel" data-only-ai><h2>L’accompagnement de 3 jours</h2><ol><li>Après ton paiement, tu reçois un email de confirmation.</li><li>Réponds à cet email avec ton numéro WhatsApp et tes disponibilités.</li><li>L’accompagnement s’organise sur WhatsApp et Zoom.</li></ol></section>
+''',
+ "art-vente-closing": '''<section class="panel"><h2>Ce que tu vas apprendre</h2><ul class="checks"><li>Poser les questions qui révèlent le vrai besoin</li><li>Répondre à « C’est trop cher » et « Je vais réfléchir »</li><li>Utiliser le silence après l’annonce du prix</li><li>Conclure avec la méthode C.L.O.S.E.R.</li><li>T’inspirer de scripts prêts pour WhatsApp et la relance</li><li>T’entraîner avec des exercices, 50 questions et une checklist</li></ul></section>
+<section class="panel"><h2>Au sommaire</h2><ol><li>La vraie nature de la vente</li><li>La psychologie de la décision</li><li>Influencer sans pression</li><li>Les questions qui font vendre</li><li>Écouter pour mieux vendre</li><li>Transformer une offre en valeur</li><li>Le pouvoir du silence</li><li>Traiter les objections</li><li>Désamorcer le « Je vais réfléchir »</li><li>Le closing naturel</li><li>Faire émerger la décision</li><li>Les erreurs qui tuent une vente</li><li>Les scripts du closer</li><li>Le système C.L.O.S.E.R.</li><li>Exercices pratiques</li><li>Les 50 questions puissantes</li><li>Conclusion</li></ol></section>
+''',
+ "guide-pratique-dv-loterie-usa": '''<section class="panel warn"><h2>⚠️ À lire avant d’acheter</h2><p>Au 29 décembre 2026, les inscriptions DV-2027 ne sont pas ouvertes et aucune date officielle n’est confirmée. Ce guide sert à te préparer. Il est indépendant du gouvernement américain et ne garantit ni sélection ni visa. La candidature se fait uniquement sur dvprogram.state.gov.</p></section>
+<section class="panel"><h2>Ce que contient le guide (12 pages)</h2><ul class="checks"><li>Comprendre la DV Lottery en français simple</li><li>Vérifier les conditions de participation</li><li>Préparer ses documents avec une checklist</li><li>Comprendre les exigences de la photo</li><li>Les 8 étapes de la candidature</li><li>Les erreurs et arnaques à éviter</li><li>Vérifier les résultats et connaître la suite, dont le DS-260</li><li>Les sources officielles et une fiche de suivi</li></ul></section>
+''',
+}
+
+def product(title, desc, url, image, slug=None):
     return head(title, desc, url, image) + '<body class="has-buybar">' + HEADER + '''
 <div class="wrap"><p class="empty" id="unavailable" style="margin:30px 0" hidden></p></div>
 <main class="wrap product" id="product">
+''' + BANNER.get(slug, '') + '''
 <div class="p-cover plate"><img id="pCover" src="/assets/cover-default.png" alt="" width="750" height="1000"></div>
 <aside class="p-buy panel"><span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1><p id="pSummary" style="margin:0"></p>
 <div class="prices" id="pPrices"></div><div class="stock" id="stock" hidden><div class="stock-row"><span>Offre limitée</span><b><span data-stock-percent></span> % restant</b></div><div class="stock-bar"><i id="stockFill"></i></div></div>
 <button class="btn gold full" type="button" data-buy="" disabled>Acheter maintenant</button>
-<ul class="facts"><li>Paiement en ligne sécurisé</li><li>Accès envoyé par email après confirmation</li><li data-only-ai>Format PDF</li><li data-only-ai>3 jours d’accompagnement par Melchior Fogué</li></ul></aside>
+<ul class="facts"><li>Paiement en ligne sécurisé</li><li>Accès envoyé par email après confirmation</li><li>Format PDF</li>''' + ('<li>3 jours d’accompagnement par Melchior Fogué</li>' if slug == SLUG else '') + '''</ul></aside>
 <div class="p-info">
 <section class="panel"><h2>Présentation</h2><p id="pDescription"></p></section>
-<section class="panel" data-only-ai><h2>Ce que tu obtiens</h2><ul><li>L’ebook PDF pour apprendre à démarrer avec l’intelligence artificielle en partant de zéro.</li><li>Un accompagnement humain et individuel, assuré directement par Melchior Fogué pendant 3 jours.</li><li>Des échanges sur WhatsApp et Zoom.</li></ul></section>
-<section class="panel" data-only-ai><h2>Au sommaire de l’ebook</h2><ol><li>Comprendre comment l’IA peut aider à gagner de l’argent</li><li>Choisir une méthode adaptée à son niveau</li><li>Sept idées d’activités concrètes</li><li>Les outils et les bons réflexes</li><li>Créer une offre que les clients comprennent</li><li>Trouver ses premiers clients</li><li>Transformer une vente en activité durable</li><li>Plan d’action sur 30 jours</li><li>Prompts prêts à utiliser</li><li>Modèles pratiques et checklist</li></ol></section>
-<section class="panel" data-only-ai><h2>L’accompagnement de 3 jours</h2><ol><li>Après ton paiement, tu reçois un email de confirmation.</li><li>Réponds à cet email avec ton numéro WhatsApp et tes disponibilités.</li><li>L’accompagnement s’organise sur WhatsApp et Zoom.</li></ol></section>
-<section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email que tu indiques au moment de payer.</p></section>
+''' + INFO.get(slug, '') + '''<section class="panel"><h2>Paiement et livraison</h2><p>Le paiement se fait sur une page sécurisée. Ton accès est activé uniquement après confirmation du paiement, puis envoyé à l’adresse email que tu indiques au moment de payer.</p></section>
 <section class="panel"><h2>Questions fréquentes</h2>
 <details><summary>Faut-il créer un compte pour payer ?</summary><p>Non. Indique simplement ton adresse email : c’est là que tu reçois ton produit.</p></details>
 <details><summary>Quand vais-je recevoir mon produit ?</summary><p>Après la confirmation du paiement, par email.</p></details>
 <details><summary>Je n’ai pas reçu l’email, que faire ?</summary><p>Vérifie tes courriers indésirables, ne paie pas une deuxième fois, puis contacte-nous sur WhatsApp.</p></details>
-<details data-only-ai><summary>Des revenus sont-ils garantis ?</summary><p>Non. Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.</p></details></section>
+''' + ('' if slug != SLUG else '''<details><summary>Des revenus sont-ils garantis ?</summary><p>Non. Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.</p></details>''') + '''</section>
 </div></main>
 <div class="buybar"><div><div id="barPrices"></div><small class="bar-stock" id="barStock" hidden>Offre limitée : <span data-stock-percent></span> % restant</small></div><button class="btn gold" type="button" data-buy="" disabled>Acheter maintenant</button></div>
 ''' + FOOTER
 
 (R / "produit.html").write_text(product("Produit — Boutique Melchior Fogué", "Ressources numériques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png"), encoding="utf-8")
-(R / "p" / f"{SLUG}.html").write_text(product("Générer de l’argent avec l’IA en partant de zéro", "Ebook PDF + 3 jours d’accompagnement individuel sur WhatsApp et Zoom avec Melchior Fogué.", f"{SITE}/produit/{SLUG}", "/assets/og-generer-argent-ia.png"), encoding="utf-8")
+(R / "p" / f"{SLUG}.html").write_text(product("Générer de l’argent avec l’IA en partant de zéro", "Ebook PDF + 3 jours d’accompagnement individuel sur WhatsApp et Zoom avec Melchior Fogué.", f"{SITE}/produit/{SLUG}", "/assets/og-generer-argent-ia.png", SLUG), encoding="utf-8")
+for _slug, _title, _desc, _og in [
+    ("art-vente-closing", "L’Art de la vente et du Closing", "Vends sans forcer : questions, objections, scripts et méthode C.L.O.S.E.R. Ebook PDF par Melchior Fogué.", "/assets/og-vente-closing.jpg"),
+    ("guide-pratique-dv-loterie-usa", "Guide pratique à la DV Loterie de USA", "Guide indépendant pour préparer ton dossier DV Lottery. Aucune sélection garantie.", "/assets/og-dv-loterie.jpg")]:
+    (R / "p" / f"{_slug}.html").write_text(product(_title, _desc, f"{SITE}/produit/{_slug}", _og, _slug), encoding="utf-8")
 
 # Images (typographiques, palette de la marque)
 NAVY, GOLD, WHITE = "#10172b", "#f0bd4f", "#ffffff"

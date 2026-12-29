@@ -8,7 +8,9 @@ const GUEST = SUPABASE_URL + "/functions/v1/guest-checkout";
 const LOGIN_CODE = SUPABASE_URL + "/functions/v1/login-code";
 const SESSION = "mf_customer_session";
 const PENDING = "mf_pending_product";
-const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png" };
+const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png", "art-vente-closing": "/assets/cover-vente-closing.jpg", "guide-pratique-dv-loterie-usa": "/assets/cover-dv-loterie.jpg" };
+/* Ces couvertures sont déjà des livres complets : affichées telles quelles, sans cadre ni badge. */
+const ART = ["art-vente-closing", "guide-pratique-dv-loterie-usa"];
 const FIELDS = "id,slug,title,short_description,description,category,cover_image_url,price_xof,original_price_xof";
 const CATEGORIES = { ebook:"Ebook", formation:"Formation vidéo", template:"Template & outil", masterclass:"Masterclass", pack_ia:"Pack IA", autre:"Ressource numérique" };
 const ORDER_STATUS = { pending:"En attente", paid:"Payée", failed:"Échouée", cancelled:"Annulée", refunded:"Remboursée" };
@@ -87,7 +89,7 @@ async function sendCode(address) {
   try {
     const { res, data } = await post(LOGIN_CODE, { email:address });
     if (res.status === 429) throw new Error("Trop de demandes. Patiente quelques minutes avant de réessayer.");
-    if (!res.ok) throw new Error("L’envoi du code est momentanément indisponible. Contacte-nous sur WhatsApp : +225 77 05 93 01.");
+    if (!res.ok) throw new Error("L’envoi du code est momentanément indisponible. Contacte-nous sur WhatsApp : +225 07 77 05 93 01.");
     email = address;
     $("emailForm").hidden = true; $("otpForm").hidden = false;
     $("authHelp").textContent = `Saisis le code envoyé à ${address}. Regarde aussi les courriers indésirables.`;
@@ -228,8 +230,8 @@ if ($("products")) {
     const q = $("search").value.trim().toLocaleLowerCase("fr");
     const list = all.filter(p => (category === "all" || p.category === category) && (!q || [p.title, p.short_description, p.description].join(" ").toLocaleLowerCase("fr").includes(q)));
     $("products").innerHTML = list.map(p => `<a class="card" href="/produit/${encodeURIComponent(p.slug)}">
-      <div class="cover plate"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
-      <div class="body"><span class="tag">${esc(CATEGORIES[p.category] || "Ressource")}</span><h3>${esc(p.title)}</h3><p>${esc(p.short_description)}</p><div class="prices">${priceHtml(p)}</div><span class="btn dark full">Découvrir le produit</span></div></a>`).join("")
+      <div class="cover ${ART.includes(p.slug) ? "art" : "plate"}"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) && !ART.includes(p.slug) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
+      <div class="body"><span class="tag">${esc(CATEGORIES[p.category] || "Ressource")}</span><h3>${esc(p.title)}</h3><p>${esc(p.short_description)}</p><div class="prices">${priceHtml(p)}</div><span class="btn buy full">Découvrir le produit</span></div></a>`).join("")
       || `<div class="empty">${all.length ? "Aucun produit ne correspond à ta recherche." : "Les premiers produits arrivent bientôt."}</div>`;
   };
   fetchProducts().then(d => { all = d; render(); }).catch(() => { $("products").innerHTML = '<div class="empty">Impossible de charger le catalogue. Réessaie dans un instant.</div>'; });
@@ -243,7 +245,7 @@ if ($("products")) {
 /* Offre limitée : pourcentage calculé par le serveur à partir des ventes payées. Rien n'est affiché s'il est indisponible. */
 async function showStock(productId) {
   try {
-    const r = await fetch(GUEST);
+    const r = await fetch(GUEST + "?product_id=" + encodeURIComponent(productId));
     const d = await r.json();
     if (!r.ok || d.product_id !== productId || !Number.isFinite(d.remaining_percent)) return;
     document.querySelectorAll("[data-stock-percent]").forEach(n => n.textContent = d.remaining_percent);
@@ -264,7 +266,8 @@ if ($("product")) {
     $("pCategory").textContent = CATEGORIES[p.category] || "Ressource numérique";
     $("pSummary").textContent = p.short_description || "";
     /* Aucun compteur de places : le stock restant n’est pas calculé par le serveur. */
-    $("pDescription").textContent = (p.description || p.short_description || "").replace(/[^.]*\b\d+\s+places[^.]*\.?/gi, "").trim();
+    $("pDescription").textContent = ((ART.includes(p.slug) ? p.short_description : p.description) || p.short_description || "").replace(/[^.]*\b\d+\s+places[^.]*\.?/gi, "").trim();
+    if (ART.includes(p.slug)) $("pCover").parentElement.className = "p-cover art";
     $("pCover").src = coverOf(p); $("pCover").alt = "Couverture : " + p.title;
     $("pPrices").innerHTML = priceHtml(p);
     $("barPrices").innerHTML = `<span class="price">${money(p.price_xof)}</span>` + (discountOf(p) ? `<span class="old">${money(p.original_price_xof)}</span>` : "");
@@ -277,3 +280,19 @@ if ($("product")) {
 
 refreshAccountButtons();
 verifyReturn();
+
+/* ---------- Aide : NL Agent (chargé seulement à l'ouverture) ---------- */
+const AGENT = "https://nl-agent.vercel.app/";
+document.body.insertAdjacentHTML("beforeend", `
+<button class="help-btn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpPanel"><span>🤖</span> Besoin d’aide ?</button>
+<section class="help" id="helpPanel" role="dialog" aria-label="Aide NL Agent" hidden>
+ <div class="help-head"><b>NL Agent</b><button id="helpClose" type="button" aria-label="Fermer">×</button></div>
+ <div class="help-links"><a href="${AGENT}" target="_blank" rel="noopener">Ouvrir en grand ↗</a><a href="https://wa.me/2250777059301" target="_blank" rel="noopener">Parler à Melchior sur WhatsApp</a></div>
+ <iframe id="helpFrame" title="Discussion avec NL Agent" loading="lazy"></iframe>
+</section>`);
+function toggleHelp(open) {
+  $("helpPanel").hidden = !open; $("helpBtn").setAttribute("aria-expanded", open);
+  if (open && !$("helpFrame").src) $("helpFrame").src = AGENT;
+}
+$("helpBtn").addEventListener("click", () => toggleHelp($("helpPanel").hidden));
+$("helpClose").addEventListener("click", () => toggleHelp(false));

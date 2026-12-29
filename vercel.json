@@ -3,6 +3,8 @@
     { "source": "/boutique", "destination": "/boutique.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/produit/generer-argent-avec-ia-de-zero", "destination": "/p/generer-argent-avec-ia-de-zero.html" },
+    { "source": "/produit/art-vente-closing", "destination": "/p/art-vente-closing.html" },
+    { "source": "/produit/guide-pratique-dv-loterie-usa", "destination": "/p/guide-pratique-dv-loterie-usa.html" },
     { "source": "/produit/:slug", "destination": "/produit.html" }
   ]
 }

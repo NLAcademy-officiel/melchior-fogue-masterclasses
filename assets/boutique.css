@@ -113,3 +113,34 @@ footer{background:var(--navy);color:#c8cede;padding:28px 0;font-size:14px}footer
 @keyframes sweep{55%,100%{left:130%}}
 @keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){.glow,.ring:before,.vivid h1 em,.vivid>.wrap>*,.shine:after,.hero-book img{animation:none!important}}
+
+/* Navigation mobile */
+.mnav{display:none}
+@media(max-width:820px){.mnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:10px}.mnav a{background:var(--navy);color:#fff;border-radius:12px;padding:5px 2px;font-size:12px;font-weight:750;text-align:center;white-space:nowrap}section.block,.account{scroll-margin-top:120px}}
+/* Bouton d'achat */
+.btn.buy,.btn[data-buy],#paySubmit{background:linear-gradient(100deg,#d9360b,#c2185b);color:#fff;font-weight:850;box-shadow:0 8px 22px #c2185b55}
+[data-buy]:not(:disabled){animation:pulse-buy 1.4s ease-in-out infinite}
+@keyframes pulse-buy{0%{transform:scale(1);box-shadow:0 0 0 0 #e0303ab0}50%{transform:scale(1.035)}70%{box-shadow:0 0 0 13px #e0303a00}100%{transform:scale(1);box-shadow:0 0 0 0 #e0303a00}}
+@media(prefers-reduced-motion:reduce){[data-buy]{animation:none!important}}
+/* Couvertures complètes et bannières */
+.cover.art{aspect-ratio:3/4;background:#eee9dd}.cover.art img{width:100%;height:100%;object-fit:contain}
+.p-cover.art{display:flex;justify-content:center;padding:0;background:none}.p-cover.art img{width:min(100%,460px);height:auto;border-radius:14px}
+.banner{width:100%;height:auto;border-radius:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.promo{border-radius:20px;padding:16px;color:#fff;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.promo img{width:100%;height:auto;border-radius:8px}.promo h3{color:#fff;font-size:17px}.promo p{font-size:13px;margin:6px 0;color:#e6e9f5}.promo .price{color:#ffd45c}.promo .old{color:#c9cfe4}.promo .btn{margin-top:8px}
+.p-sale{background:linear-gradient(145deg,#0d1533,#2a2150)}.p-dv{background:linear-gradient(145deg,#0b3a91,#8c1230)}
+.pbanner{grid-column:1/-1;border-radius:18px;padding:22px 20px;color:#fff}.pbanner small{color:#ffd45c;font-weight:850;text-transform:uppercase;letter-spacing:.8px}.pbanner h2{color:#fff;font-size:clamp(22px,4vw,30px);margin:6px 0}.pbanner p{margin:0;color:#e6e9f5}
+.product{grid-template-areas:"banner banner" "cover buy" "info buy"}.pbanner{grid-area:banner}
+@media(max-width:820px){.product{grid-template-areas:"banner" "cover" "buy" "info"}}
+.product:not(:has(.pbanner)){row-gap:22px}
+.checks{list-style:none;padding:0!important}.checks li{margin:6px 0;padding-left:28px;position:relative}.checks li:before{content:"✅";position:absolute;left:0}
+.warn{border:2px solid #e0a100;background:#fff8e1}
+/* Aide NL Agent */
+.help-btn{position:fixed;right:14px;bottom:18px;z-index:40;border:0;border-radius:999px;background:#1264ff;color:#fff;font-weight:800;padding:11px 16px;box-shadow:0 8px 24px #1264ff66;cursor:pointer}
+.help{position:fixed;right:14px;bottom:76px;z-index:45;width:min(390px,calc(100vw - 28px));height:min(580px,calc(100vh - 130px));background:#fff;border-radius:20px;box-shadow:0 20px 60px #0006;display:flex;flex-direction:column;overflow:hidden}
+.help-head{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:10px 14px}.help-head button{background:#ffffff22;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
+.help-links{display:flex;gap:10px;flex-wrap:wrap;padding:8px 12px;font-size:13px;font-weight:750;color:#1264ff}
+.help iframe{flex:1;border:0;width:100%}
+@media(max-width:820px){.has-buybar .help-btn{bottom:100px}.has-buybar .help{bottom:154px;height:min(520px,calc(100vh - 210px))}}
+footer .wrap{padding-bottom:64px}
