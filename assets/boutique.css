@@ -6,7 +6,7 @@ a{color:inherit;text-decoration:none}img{max-width:100%;display:block}button,inp
 header{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .bar{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);white-space:nowrap}
-.logo{width:38px;height:38px;border-radius:11px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:14px}
+.logo{width:46px;height:46px;flex:none;border-radius:50%;box-shadow:0 4px 14px #10172b40}
 .links{display:flex;gap:24px;font-size:14px;font-weight:600}
 .btn{border:0;border-radius:12px;min-height:46px;padding:11px 18px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,opacity .15s}
 .btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
@@ -136,11 +136,16 @@ footer{background:var(--navy);color:#c8cede;padding:28px 0;font-size:14px}footer
 .product:not(:has(.pbanner)){row-gap:22px}
 .checks{list-style:none;padding:0!important}.checks li{margin:6px 0;padding-left:28px;position:relative}.checks li:before{content:"✅";position:absolute;left:0}
 .warn{border:2px solid #e0a100;background:#fff8e1}
-/* Aide NL Agent */
+/* Chat d’aide automatique */
 .help-btn{position:fixed;right:14px;bottom:18px;z-index:40;border:0;border-radius:999px;background:#1264ff;color:#fff;font-weight:800;padding:11px 16px;box-shadow:0 8px 24px #1264ff66;cursor:pointer}
 .help{position:fixed;right:14px;bottom:76px;z-index:45;width:min(390px,calc(100vw - 28px));height:min(580px,calc(100vh - 130px));background:#fff;border-radius:20px;box-shadow:0 20px 60px #0006;display:flex;flex-direction:column;overflow:hidden}
 .help-head{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;padding:10px 14px}.help-head button{background:#ffffff22;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
-.help-links{display:flex;gap:10px;flex-wrap:wrap;padding:8px 12px;font-size:13px;font-weight:750;color:#1264ff}
-.help iframe{flex:1;border:0;width:100%}
+.help-head span{display:flex;align-items:center;gap:8px}.help-head img{width:34px;height:34px;border-radius:50%}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--light,#f7f5ef);font-size:14px}
+.msg{max-width:88%;padding:9px 12px;border-radius:15px;white-space:pre-line;overflow-wrap:anywhere}.msg.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}.msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg a{color:#1264ff;font-weight:800;display:block;margin-top:5px}
+.chat-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;flex:none}.chat-quick button{flex:none;border:1px solid #1264ff55;background:#fff;color:#1264ff;border-radius:99px;padding:7px 12px;font-weight:750;cursor:pointer}
+.chat-form{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid #10172b14}.chat-form input{flex:1;min-width:0;border:1px solid #10172b30;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}.chat-form button{border:0;border-radius:12px;background:#1264ff;color:#fff;font-weight:800;padding:0 15px;cursor:pointer}
+.optin{font-size:12px;opacity:.7;margin:8px 0 0}
 @media(max-width:820px){.has-buybar .help-btn{bottom:100px}.has-buybar .help{bottom:154px;height:min(520px,calc(100vh - 210px))}}
 footer .wrap{padding-bottom:64px}

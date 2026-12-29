@@ -43,6 +43,7 @@ document.body.insertAdjacentHTML("beforeend", `
  <form id="payForm"><input id="payEmail" type="email" autocomplete="email" required placeholder="Ton adresse email" aria-label="Adresse email">
   <input id="payEmail2" type="email" autocomplete="email" required placeholder="Confirme ton adresse email" aria-label="Confirmation de l’adresse email">
   <button class="btn gold full" id="paySubmit">Continuer vers le paiement</button></form>
+ <p class="optin">Nous pourrons t’envoyer les nouveautés de la boutique par email. Désabonnement en un clic.</p>
  <p class="status" id="payError" role="status" aria-live="polite"></p>
 </section></div>`);
 document.querySelector("header").insertAdjacentHTML("afterend", `
@@ -281,18 +282,58 @@ if ($("product")) {
 refreshAccountButtons();
 verifyReturn();
 
-/* ---------- Aide : NL Agent (chargé seulement à l'ouverture) ---------- */
-const AGENT = "https://nl-agent.vercel.app/";
+/* ---------- Aide : chat automatique sur le fonctionnement de la boutique (réponses préparées, sans service externe) ---------- */
+const WA = ["Écrire à Melchior sur WhatsApp", "https://wa.me/2250777059301"];
+const FAQ = [
+  { id:"acheter", label:"Comment acheter ?", keys:["acheter","achat","commander","commande","comment ca marche","fonctionne"], text:"1. Choisis un produit dans la boutique.\n2. Touche « Acheter maintenant ».\n3. Indique ton adresse email deux fois.\n4. Paie sur la page de paiement.\n5. Après confirmation du paiement, tu reçois ton accès par email.", link:["Voir la boutique", "/boutique.html#boutique"] },
+  { id:"paiement", label:"Paiement", keys:["paiement","payer","paye","mobile money","wave","orange","mtn","moov","carte","saspay","securise"], text:"Le paiement se fait en ligne sur la page SasPay, qui affiche les moyens de paiement disponibles.\nSi ton paiement reste « en attente », ne paie pas une deuxième fois : contacte-nous.", link:WA },
+  { id:"compte", label:"Faut-il un compte ?", keys:["compte","inscription","inscrire","sans connexion"], text:"Non. Tu peux payer sans te connecter : ton adresse email suffit au moment de payer." },
+  { id:"livraison", label:"Livraison", keys:["livraison","recevoir","recu","recois","quand","delai","telecharger","telechargement","pdf"], text:"Ton produit (PDF) est envoyé à l’adresse email indiquée, après confirmation du paiement.\nTu le retrouves aussi dans « Mon espace client » en te connectant avec la même adresse." },
+  { id:"email", label:"Email non reçu", keys:["pas recu","rien recu","non recu","spam","indesirable","pas arrive","introuvable","probleme"], text:"Regarde dans les courriers indésirables et vérifie l’adresse saisie. Ne paie pas une deuxième fois.\nSi tu ne trouves rien, envoie-nous ton adresse email et l’heure du paiement.", link:WA },
+  { id:"espace", label:"Mon espace client", keys:["espace","connexion","connecter","code","mot de passe","mes achats"], text:"Touche « Mes achats » ou « Se connecter », saisis ton email, puis le code reçu. Il n’y a pas de mot de passe.", link:["Ouvrir mon espace", "#mon-espace"] },
+  { id:"prix", label:"Produits et prix", keys:["prix","combien","cout","tarif","produit","ebook","livre","promo","reduction","place","stock"] },
+  { id:"accompagnement", label:"Accompagnement", keys:["accompagnement","coaching","zoom","3 jours"], text:"L’accompagnement de 3 jours est inclus uniquement avec l’ebook « Générer de l’argent avec l’IA en partant de zéro ». Après ton paiement, réponds à l’email de confirmation avec ton numéro WhatsApp et tes disponibilités." },
+  { id:"dv", label:"DV Loterie", keys:["dv","loterie","visa","green card","usa","americain"], text:"Le guide sert à préparer ton dossier. Au 29 décembre 2026, les inscriptions DV-2027 ne sont pas ouvertes. Le guide est indépendant du gouvernement américain et ne garantit ni sélection ni visa.", link:["Voir le guide", "/produit/guide-pratique-dv-loterie-usa"] },
+  { id:"remboursement", label:"Remboursement", keys:["rembourse","remboursement","annuler","retour"], text:"Pour une demande de remboursement ou une erreur de paiement, parle directement à Melchior.", link:WA },
+  { id:"revenus", label:"Résultats", keys:["garanti","garantie","gagner","revenu","resultat","arnaque","fiable"], text:"Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.", link:["Découvrir le parcours de Melchior", "/boutique.html#a-propos"] },
+  { id:"contact", label:"Contacter Melchior", keys:["contact","whatsapp","numero","appeler","joindre","melchior","humain"], text:"WhatsApp : +225 07 77 05 93 01\nEmail : nlacademy.campus@gmail.com", link:WA }
+];
+const QUICK = ["acheter","prix","livraison","email","paiement","contact"];
+const plain = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'?!.,;:-]/g, " ").replace(/\s+/g, " ");
 document.body.insertAdjacentHTML("beforeend", `
-<button class="help-btn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpPanel"><span>🤖</span> Besoin d’aide ?</button>
-<section class="help" id="helpPanel" role="dialog" aria-label="Aide NL Agent" hidden>
- <div class="help-head"><b>NL Agent</b><button id="helpClose" type="button" aria-label="Fermer">×</button></div>
- <div class="help-links"><a href="${AGENT}" target="_blank" rel="noopener">Ouvrir en grand ↗</a><a href="https://wa.me/2250777059301" target="_blank" rel="noopener">Parler à Melchior sur WhatsApp</a></div>
- <iframe id="helpFrame" title="Discussion avec NL Agent" loading="lazy"></iframe>
+<button class="help-btn" id="helpBtn" type="button" aria-expanded="false" aria-controls="helpPanel">💬 Besoin d’aide ?</button>
+<section class="help" id="helpPanel" role="dialog" aria-label="Aide de la boutique" hidden>
+ <div class="help-head"><span><img src="/assets/logo-mfshop.png" alt=""><b>Aide MF Shop · réponses automatiques</b></span><button id="helpClose" type="button" aria-label="Fermer">×</button></div>
+ <div class="chat-log" id="chatLog" aria-live="polite"></div>
+ <div class="chat-quick" id="chatQuick">${QUICK.map(id => `<button type="button" data-q="${id}">${esc(FAQ.find(f => f.id === id).label)}</button>`).join("")}</div>
+ <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="200" placeholder="Écris ta question…" aria-label="Ta question"><button>Envoyer</button></form>
 </section>`);
+function say(text, who, link) {
+  const n = document.createElement("div"); n.className = "msg " + who; n.textContent = text;
+  if (link) { const a = document.createElement("a"); a.textContent = link[0] + " →"; a.href = link[1]; if (link[1].startsWith("https://")) { a.target = "_blank"; a.rel = "noopener"; } n.append(a); }
+  $("chatLog").append(n); $("chatLog").scrollTop = n.offsetTop - $("chatLog").offsetTop - 10;
+}
+async function reply(entry) {
+  if (!entry) return say("Je n’ai pas la réponse à cette question. Choisis un sujet ci-dessous ou écris à Melchior.", "bot", WA);
+  if (entry.id !== "prix") return say(entry.text, "bot", entry.link);
+  /* Prix lus en direct dans le catalogue pour rester exacts. */
+  try {
+    const list = await fetchProducts();
+    say(list.map(p => `• ${p.title} : ${money(p.price_xof)}`).join("\n") || "Aucun produit disponible pour le moment.", "bot", ["Voir la boutique", "/boutique.html#boutique"]);
+  } catch { say("Je n’arrive pas à lire les prix pour le moment.", "bot", ["Voir la boutique", "/boutique.html#boutique"]); }
+}
+function find(question) {
+  const q = " " + plain(question) + " ";
+  let best = null, score = 0;
+  FAQ.forEach(f => { const s = f.keys.reduce((n, k) => n + (q.includes(" " + k) ? k.length : 0), 0); if (s > score) { best = f; score = s; } });
+  return best;
+}
 function toggleHelp(open) {
   $("helpPanel").hidden = !open; $("helpBtn").setAttribute("aria-expanded", open);
-  if (open && !$("helpFrame").src) $("helpFrame").src = AGENT;
+  if (open && !$("chatLog").children.length) say("Bonjour 👋 Pose-moi ta question sur la boutique : achat, paiement, livraison, espace client…", "bot");
 }
 $("helpBtn").addEventListener("click", () => toggleHelp($("helpPanel").hidden));
 $("helpClose").addEventListener("click", () => toggleHelp(false));
+$("chatQuick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (!b) return; say(b.textContent, "me"); reply(FAQ.find(f => f.id === b.dataset.q)); });
+$("chatForm").addEventListener("submit", e => { e.preventDefault(); const v = $("chatInput").value.trim(); if (!v) return; $("chatInput").value = ""; say(v, "me"); reply(find(v)); });
+$("chatLog").addEventListener("click", e => { if (e.target.getAttribute("href") === "#mon-espace") { e.preventDefault(); toggleHelp(false); showAccount(); } });

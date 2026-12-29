@@ -83,4 +83,32 @@ $("csv").addEventListener("click", () => {
   a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.map(l => l.map(cell).join(";")).join("\n")], { type:"text/csv" }));
   a.download = "commandes.csv"; a.click(); URL.revokeObjectURL(a.href);
 });
+/* Email marketing : rien ne part sans aperçu puis confirmation explicite. */
+let preview = null;
+async function mail(body) {
+  const res = await fetch(BASE + "/functions/v1/marketing", { method:"POST", headers:{ "Content-Type":"application/json", apikey:KEY, Authorization:"Bearer " + sessionStorage.getItem(STORE) }, body:JSON.stringify({ subject:$("mkSubject").value.trim(), intro:$("mkIntro").value.trim(), ...body }) });
+  const out = await res.json().catch(() => ({}));
+  if (res.status === 401) { logout(); throw new Error("Session expirée, reconnecte-toi."); }
+  if (!res.ok) throw new Error(out.error || "Action impossible pour le moment.");
+  return out;
+}
+function mkRun(button, fn) {
+  $(button).addEventListener("click", async () => {
+    const all = ["mkPreview", "mkTest", "mkSend"].map($); all.forEach(b => b.disabled = true);
+    try { await fn(); } catch (e) { $("mkMsg").textContent = e.message; }
+    all.forEach(b => b.disabled = false); $("mkSend").disabled = !preview?.pending;
+  });
+}
+mkRun("mkPreview", async () => {
+  preview = await mail({ action:"preview" });
+  $("mkFrame").srcdoc = preview.html; $("mkFrame").hidden = false;
+  $("mkMsg").textContent = `${preview.pending} destinataire(s) à contacter (${preview.total} contact(s), ${preview.total - preview.pending} déjà servi(s) pour ce message).`;
+});
+mkRun("mkTest", async () => { const r = await mail({ action:"test" }); $("mkMsg").textContent = "Test envoyé à " + r.to + "."; });
+mkRun("mkSend", async () => {
+  if (!preview || !confirm(`Envoyer cet email à ${preview.pending} destinataire(s) ?`)) return;
+  const r = await mail({ action:"send", expected:preview.pending });
+  preview = null; $("mkMsg").textContent = `${r.sent} email(s) transmis à Resend.` + (r.remaining ? ` Il en reste ${r.remaining} : refais un aperçu pour continuer.` : "");
+});
+["mkSubject", "mkIntro"].forEach(id => $(id).addEventListener("input", () => { preview = null; $("mkSend").disabled = true; }));
 if (sessionStorage.getItem(STORE)) load();

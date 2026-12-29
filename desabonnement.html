@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Désabonnement — Melchior Fogué</title><link rel="icon" href="/assets/logo-mfshop.png"><link rel="stylesheet" href="/assets/boutique.css"></head>
+<body><main class="wrap" style="max-width:460px;text-align:center;padding-top:60px"><img src="/assets/logo-mfshop.png" alt="MF Shop" width="90" height="90"><h1>Ne plus recevoir nos nouveautés</h1><p>Les emails de commande et de connexion continueront d’arriver.</p><button class="btn dark full" id="go" type="button">Me désabonner</button><p class="status" id="msg" role="status"></p></main>
+<script>
+document.getElementById("go").addEventListener("click", async e => {
+  const msg = document.getElementById("msg"); e.target.disabled = true; msg.textContent = "Un instant…";
+  try {
+    const r = await fetch("https://uehbukcyfjacppglekry.supabase.co/functions/v1/marketing" + location.search, { method:"POST" });
+    if (!r.ok) throw new Error();
+    msg.textContent = "C’est fait : tu ne recevras plus ces emails."; e.target.hidden = true;
+  } catch { msg.textContent = "Lien invalide ou service indisponible. Écris-nous sur WhatsApp : +225 07 77 05 93 01."; e.target.disabled = false; }
+});
+</script></body></html>

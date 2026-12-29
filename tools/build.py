@@ -14,10 +14,11 @@ def head(title, desc, url, image):
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}{image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/logo-mfshop.png"><link rel="apple-touch-icon" href="/assets/logo-mfshop.png">
 <link rel="stylesheet" href="/assets/boutique.css"></head>'''
 
 HEADER = '''<header><div class="wrap bar">
-<a class="brand" href="/boutique.html"><span class="logo">MF</span><span class="name">Melchior Fogué</span></a>
+<a class="brand" href="/boutique.html"><img class="logo" src="/assets/logo-mfshop.png" alt="MF Shop" width="46" height="46"><span class="name">Melchior Fogué</span></a>
 <nav class="links"><a href="/boutique.html">Accueil</a><a href="/boutique.html#boutique">Boutique</a><a href="/boutique.html#a-propos">À propos</a><a href="#" data-account>Mon espace client</a></nav>
 <button class="btn gold" type="button" data-login>Se connecter</button></div>
 <nav class="mnav wrap"><a href="/boutique.html">🏠<br>Accueil</a><a href="/boutique.html#boutique">🛍️<br>Boutique</a><a href="/boutique.html#a-propos">👤<br>À propos</a><a href="#" data-account>📚<br>Mes achats</a></nav></header>'''

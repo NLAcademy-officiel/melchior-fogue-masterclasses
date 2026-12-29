@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#10172b"><title>Admin — Melchior Fogué</title>
-<link rel="stylesheet" href="/assets/admin.css"></head><body>
-<header><a href="/boutique.html"><span class="logo">MF</span> Admin</a><div id="tools" hidden><button id="refresh" type="button">Actualiser</button><button id="logout" type="button">Sortir</button></div></header>
+<link rel="icon" href="/assets/logo-mfshop.png"><link rel="stylesheet" href="/assets/admin.css"></head><body>
+<header><a href="/boutique.html"><img class="logo" src="/assets/logo-mfshop.png" alt="MF Shop" width="40" height="40"> Admin</a><div id="tools" hidden><button id="refresh" type="button">Actualiser</button><button id="logout" type="button">Sortir</button></div></header>
 <main>
 <form id="login" class="card login"><h1>Espace administrateur</h1><p>Réservé au propriétaire de la boutique.</p>
 <input id="email" type="email" autocomplete="username" required placeholder="Email" aria-label="Email">
@@ -11,6 +11,12 @@
 <p id="msg" role="status"></p>
 <div id="dash" hidden>
 <div class="kpis" id="kpis"></div>
+<section class="card" id="marketing"><h2>📣 Email marketing</h2>
+<label for="mkSubject">Objet</label><input id="mkSubject" maxlength="120" value="🔥 Tes prochains ebooks sont disponibles">
+<label for="mkIntro">Message</label><textarea id="mkIntro" rows="3" maxlength="600">Découvre les ebooks de la boutique Melchior Fogué et choisis celui qui t’aide à passer à l’action.</textarea>
+<div class="actions"><button id="mkPreview" type="button">Aperçu</button><button id="mkTest" type="button">M’envoyer un test</button><button id="mkSend" class="primary" type="button" disabled>Valider l’envoi</button></div>
+<p id="mkMsg" role="status">Fais d’abord un aperçu : l’envoi reste bloqué tant que tu ne l’as pas vu.</p>
+<iframe id="mkFrame" sandbox="" title="Aperçu de l’email" hidden></iframe></section>
 <section class="card"><h2>Revenus des 14 derniers jours</h2><div class="chart" id="chart"></div></section>
 <section class="card"><h2>Produits</h2><div id="products"></div></section>
 <section class="card"><div class="row"><h2>Commandes</h2><button id="csv" type="button">Exporter CSV</button></div>
