@@ -6,7 +6,7 @@ const resendKey = Deno.env.get("RESEND_API_KEY") || "";
 const ADMINS = ["melchiorfogue@gmail.com"];
 const FROM = "Melchior Fogué <hello@mail.nlacademyci.site>";
 const admin = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
-const COVERS: Record<string, string> = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png", "art-vente-closing": "/assets/cover-vente-closing.jpg", "guide-pratique-dv-loterie-usa": "/assets/cover-dv-loterie.jpg" };
+const COVERS: Record<string, string> = { "generer-argent-avec-ia-de-zero": "/assets/offre-ia.jpg", "art-vente-closing": "/assets/cover-vente-closing.jpg", "guide-pratique-dv-loterie-usa": "/assets/cover-dv-loterie.jpg" };
 
 function cors(req: Request) {
   const o = req.headers.get("Origin") || "";

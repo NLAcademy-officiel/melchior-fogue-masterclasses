@@ -8,9 +8,10 @@ const GUEST = SUPABASE_URL + "/functions/v1/guest-checkout";
 const LOGIN_CODE = SUPABASE_URL + "/functions/v1/login-code";
 const SESSION = "mf_customer_session";
 const PENDING = "mf_pending_product";
-const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/cover-generer-argent-ia.png", "art-vente-closing": "/assets/cover-vente-closing.jpg", "guide-pratique-dv-loterie-usa": "/assets/cover-dv-loterie.jpg" };
+const COVERS = { "generer-argent-avec-ia-de-zero": "/assets/offre-ia.jpg", "art-vente-closing": "/assets/cover-vente-closing.jpg", "guide-pratique-dv-loterie-usa": "/assets/cover-dv-loterie.jpg" };
 /* Ces couvertures sont déjà des livres complets : affichées telles quelles, sans cadre ni badge. */
 const ART = ["art-vente-closing", "guide-pratique-dv-loterie-usa"];
+const OFFER = "generer-argent-avec-ia-de-zero"; // vignette photo au format large
 const FIELDS = "id,slug,title,short_description,description,category,cover_image_url,price_xof,original_price_xof";
 const CATEGORIES = { ebook:"Ebook", formation:"Formation vidéo", template:"Template & outil", masterclass:"Masterclass", pack_ia:"Pack IA", autre:"Ressource numérique" };
 const ORDER_STATUS = { pending:"En attente", paid:"Payée", failed:"Échouée", cancelled:"Annulée", refunded:"Remboursée" };
@@ -231,7 +232,7 @@ if ($("products")) {
     const q = $("search").value.trim().toLocaleLowerCase("fr");
     const list = all.filter(p => (category === "all" || p.category === category) && (!q || [p.title, p.short_description, p.description].join(" ").toLocaleLowerCase("fr").includes(q)));
     $("products").innerHTML = list.map(p => `<a class="card" href="/produit/${encodeURIComponent(p.slug)}">
-      <div class="cover ${ART.includes(p.slug) ? "art" : "plate"}"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) && !ART.includes(p.slug) ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
+      <div class="cover ${p.slug === OFFER ? "wide" : ART.includes(p.slug) ? "art" : "plate"}"><img src="${esc(coverOf(p))}" alt="Couverture : ${esc(p.title)}" loading="lazy">${discountOf(p) && !ART.includes(p.slug) && p.slug !== OFFER ? `<span class="badge">-${discountOf(p)}%</span>` : ""}</div>
       <div class="body"><span class="tag">${esc(CATEGORIES[p.category] || "Ressource")}</span><h3>${esc(p.title)}</h3><p>${esc(p.short_description)}</p><div class="prices">${priceHtml(p)}</div><span class="btn buy full">Découvrir le produit</span></div></a>`).join("")
       || `<div class="empty">${all.length ? "Aucun produit ne correspond à ta recherche." : "Les premiers produits arrivent bientôt."}</div>`;
   };

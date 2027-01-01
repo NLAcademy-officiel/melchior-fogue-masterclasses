@@ -35,7 +35,7 @@ home = head("Boutique digitale — Melchior Fogué", "Ebooks, formations et ress
 <p>Découvre des ebooks, formations et ressources pratiques pour développer tes compétences, utiliser l’intelligence artificielle et créer de nouvelles opportunités.</p>
 <div class="cta"><a class="btn gold shine" href="#boutique">Découvrir la boutique</a><a class="btn glass" href="#a-propos">Mon parcours</a></div>
 <ul class="domains"><li>🤖 IA</li><li>🎓 EdTech</li><li>💳 FinTech</li><li>🍲 FoodTech</li><li>🚀 SaaS</li></ul>
-<a class="hero-book" href="/produit/generer-argent-avec-ia-de-zero"><img src="/assets/cover-generer-argent-ia.png" alt="" width="750" height="1000"><span><small>À la une</small><b>Générer de l’argent avec l’IA en partant de zéro</b><i>Voir l’ebook →</i></span></a>
+<a class="hero-book" href="/produit/generer-argent-avec-ia-de-zero"><img src="/assets/offre-ia.jpg" alt="" width="1200" height="750"><span><small>À la une</small><b>Générer de l’argent avec l’IA en partant de zéro</b><i>Voir l’ebook →</i></span></a>
 </div></section>
 <section class="block wrap" id="nouveautes"><h2>🔥 À découvrir maintenant</h2>
 <img class="banner" src="/assets/banner-nouveautes.jpg" alt="Les ebooks L’Art de la vente et du Closing et Guide pratique à la DV Loterie, par Melchior Fogué" width="1536" height="1024">
@@ -83,7 +83,21 @@ INFO = {
 ''',
 }
 
+def offer_layout(html):
+    a = html.index('<div class="p-cover plate">'); b = html.index('<div class="p-info">')
+    block = html[a:b]
+    top = ('<div class="offer-head"><span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1></div>\n'
+           '<div class="p-cover offer"><img id="pCover" src="/assets/offre-ia.jpg" alt="" width="1200" height="750"></div>\n')
+    buy = block[block.index('<aside'):].replace('<span class="tag" id="pCategory"></span><h1 id="pTitle">Chargement…</h1>', '')
+    buy = buy.replace('<span>Offre limitée</span><b><span data-stock-percent></span> % restant</b>', '<b><span data-stock-percent></span> % restant</b>')
+    buy = buy.replace('<i id="stockFill"></i></div>', '<i id="stockFill"></i></div><p class="urgent">🔥 Offre limitée à 50 places</p>')
+    return (html[:a] + top + buy + html[b:]).replace('class="wrap product" id="product"', 'class="wrap product offer-page" id="product"')
+
 def product(title, desc, url, image, slug=None):
+    page = _product(title, desc, url, image, slug)
+    return offer_layout(page) if slug == SLUG else page
+
+def _product(title, desc, url, image, slug=None):
     return head(title, desc, url, image) + '<body class="has-buybar">' + HEADER + '''
 <div class="wrap"><p class="empty" id="unavailable" style="margin:30px 0" hidden></p></div>
 <main class="wrap product" id="product">
@@ -106,7 +120,7 @@ def product(title, desc, url, image, slug=None):
 ''' + FOOTER
 
 (R / "produit.html").write_text(product("Produit — Boutique Melchior Fogué", "Ressources numériques de Melchior Fogué.", SITE + "/boutique.html", "/assets/og-boutique.png"), encoding="utf-8")
-(R / "p" / f"{SLUG}.html").write_text(product("Générer de l’argent avec l’IA en partant de zéro", "Ebook PDF + 3 jours d’accompagnement individuel sur WhatsApp et Zoom avec Melchior Fogué.", f"{SITE}/produit/{SLUG}", "/assets/og-generer-argent-ia.png", SLUG), encoding="utf-8")
+(R / "p" / f"{SLUG}.html").write_text(product("Générer de l’argent avec l’IA en partant de zéro", "Ebook PDF + 3 jours d’accompagnement individuel sur WhatsApp et Zoom avec Melchior Fogué.", f"{SITE}/produit/{SLUG}", "/assets/og-offre-ia.jpg", SLUG), encoding="utf-8")
 for _slug, _title, _desc, _og in [
     ("art-vente-closing", "L’Art de la vente et du Closing", "Vends sans forcer : questions, objections, scripts et méthode C.L.O.S.E.R. Ebook PDF par Melchior Fogué.", "/assets/og-vente-closing.jpg"),
     ("guide-pratique-dv-loterie-usa", "Guide pratique à la DV Loterie de USA", "Guide indépendant pour préparer ton dossier DV Lottery. Aucune sélection garantie.", "/assets/og-dv-loterie.jpg")]:
