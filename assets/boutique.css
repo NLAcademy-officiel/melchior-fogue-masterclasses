@@ -165,3 +165,7 @@ footer .wrap{padding-bottom:64px}
 .offer-page .prices .off{display:none}
 @media(max-width:360px){.offer-page .prices .price{font-size:31px}.offer-page .prices .old{font-size:16px}}
 .offer-page .prices .old{white-space:nowrap}
+.offer-page .countdown{order:2;border:2px solid var(--line);border-radius:18px;padding:12px 8px}
+.cd-title{margin:0 0 10px;font-weight:850;color:var(--navy)}.cd-row{display:flex;justify-content:center;gap:8px}
+.cd-row span{flex:1;max-width:76px;background:var(--navy);color:#fff;border-radius:12px;padding:8px 2px}.cd-row b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.cd-row small{font-size:11px;color:#f0bd4f}
+.cd-note{margin:10px 0 0;font-size:13px}

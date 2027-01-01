@@ -257,6 +257,19 @@ async function showStock(productId) {
   } catch {}
 }
 
+/* Sessions d’accompagnement : clôture le 31 janvier 2027 à minuit (Abidjan), puis tous les 40 jours. Le prix ne change pas. */
+if ($("countdown")) {
+  const FIRST = Date.UTC(2027, 0, 31, 23, 59, 59), CYCLE = 40 * 86400000;
+  const tick = () => {
+    const now = Date.now(), end = FIRST + Math.max(0, Math.ceil((now - FIRST) / CYCLE)) * CYCLE;
+    let s = Math.max(0, Math.floor((end - now) / 1000));
+    for (const [id, unit] of [["cdd", 86400], ["cdh", 3600], ["cdm", 60], ["cds", 1]]) { $(id).textContent = String(Math.floor(s / unit)).padStart(2, "0"); s %= unit; }
+    document.querySelector("[data-session-date]").textContent = new Date(end).toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric", timeZone:"Africa/Abidjan" });
+    $("countdown").hidden = false;
+  };
+  tick(); setInterval(tick, 1000);
+}
+
 /* ---------- Page produit ---------- */
 if ($("product")) {
   const slug = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html$/, "");
@@ -293,7 +306,7 @@ const FAQ = [
   { id:"email", label:"Email non reçu", keys:["pas recu","rien recu","non recu","spam","indesirable","pas arrive","introuvable","probleme"], text:"Regarde dans les courriers indésirables et vérifie l’adresse saisie. Ne paie pas une deuxième fois.\nSi tu ne trouves rien, envoie-nous ton adresse email et l’heure du paiement.", link:WA },
   { id:"espace", label:"Mon espace client", keys:["espace","connexion","connecter","code","mot de passe","mes achats"], text:"Touche « Mes achats » ou « Se connecter », saisis ton email, puis le code reçu. Il n’y a pas de mot de passe.", link:["Ouvrir mon espace", "#mon-espace"] },
   { id:"prix", label:"Produits et prix", keys:["prix","combien","cout","tarif","produit","ebook","livre","promo","reduction","place","stock"] },
-  { id:"accompagnement", label:"Accompagnement", keys:["accompagnement","coaching","zoom","3 jours"], text:"L’accompagnement de 3 jours est inclus uniquement avec l’ebook « Générer de l’argent avec l’IA en partant de zéro ». Après ton paiement, réponds à l’email de confirmation avec ton numéro WhatsApp et tes disponibilités." },
+  { id:"accompagnement", label:"Accompagnement", keys:["accompagnement","coaching","zoom","3 jours"], text:"L’accompagnement de 3 jours est inclus uniquement avec l’ebook « Générer de l’argent avec l’IA en partant de zéro ». Après ton paiement, réponds à l’email de confirmation avec ton numéro WhatsApp et tes disponibilités.\nLes inscriptions à chaque session ferment tous les 40 jours ; après la clôture, tu rejoins la session suivante." },
   { id:"dv", label:"DV Loterie", keys:["dv","loterie","visa","green card","usa","americain"], text:"Le guide sert à préparer ton dossier. Au 29 décembre 2026, les inscriptions DV-2027 ne sont pas ouvertes. Le guide est indépendant du gouvernement américain et ne garantit ni sélection ni visa.", link:["Voir le guide", "/produit/guide-pratique-dv-loterie-usa"] },
   { id:"remboursement", label:"Remboursement", keys:["rembourse","remboursement","annuler","retour"], text:"Pour une demande de remboursement ou une erreur de paiement, parle directement à Melchior.", link:WA },
   { id:"revenus", label:"Résultats", keys:["garanti","garantie","gagner","revenu","resultat","arnaque","fiable"], text:"Aucun résultat ni revenu n’est garanti : cela dépend de ton travail et de ton contexte.", link:["Découvrir le parcours de Melchior", "/boutique.html#a-propos"] },
